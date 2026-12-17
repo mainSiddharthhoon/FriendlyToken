@@ -1,0 +1,1311 @@
+{
+  "metadata": {
+    "checkedAt": "2026-12-17",
+    "timezone": "Asia/Kolkata",
+    "currency": "USD",
+    "unit": "per_1m_tokens",
+    "coeVersionCompatibility": "1.2",
+    "meterlineDiscountFactor": 0.8
+  },
+  "pricingRecords": [
+    {
+      "providerId": "openai",
+      "modelId": "gpt-6.3-astra",
+      "inputPricePer1M": 8.0,
+      "outputPricePer1M": 40.0,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 1024,
+        "readPricePer1M": 0.4,
+        "writePricePer1M": 10.0,
+        "ttlSeconds": 1800,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 4.0,
+        "outputPricePer1M": 20.0
+      },
+      "batchCache": {
+        "readPricePer1M": 0.2,
+        "writePricePer1M": 5.0
+      },
+      "officialPricingUrl": "https://developers.openai.com/api/docs/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "openai",
+      "modelId": "gpt-6.2-sol",
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 10.0,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 1024,
+        "readPricePer1M": 0.1,
+        "writePricePer1M": 2.5,
+        "ttlSeconds": 1800,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 1.0,
+        "outputPricePer1M": 5.0
+      },
+      "batchCache": {
+        "readPricePer1M": 0.05,
+        "writePricePer1M": 1.25
+      },
+      "officialPricingUrl": "https://developers.openai.com/api/docs/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "openai",
+      "modelId": "gpt-6.1-terra",
+      "inputPricePer1M": 1.0,
+      "outputPricePer1M": 5.0,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 1024,
+        "readPricePer1M": 0.05,
+        "writePricePer1M": 1.25,
+        "ttlSeconds": 1800,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 0.5,
+        "outputPricePer1M": 2.5
+      },
+      "batchCache": {
+        "readPricePer1M": 0.025,
+        "writePricePer1M": 0.625
+      },
+      "officialPricingUrl": "https://developers.openai.com/api/docs/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "openai",
+      "modelId": "gpt-6-luna",
+      "inputPricePer1M": 0.1,
+      "outputPricePer1M": 0.5,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 1024,
+        "readPricePer1M": 0.01,
+        "writePricePer1M": 0.125,
+        "ttlSeconds": 1800,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 0.05,
+        "outputPricePer1M": 0.25
+      },
+      "batchCache": {
+        "readPricePer1M": 0.005,
+        "writePricePer1M": 0.0625
+      },
+      "officialPricingUrl": "https://developers.openai.com/api/docs/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "anthropic",
+      "modelId": "claude-fable-5-2",
+      "inputPricePer1M": 8.0,
+      "outputPricePer1M": 40.0,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 512,
+        "readPricePer1M": 0.2,
+        "writePricePer1M": 10.0,
+        "ttlSeconds": 300,
+        "mode": "explicit"
+      },
+      "batch": {
+        "inputPricePer1M": 4.0,
+        "outputPricePer1M": 20.0
+      },
+      "batchCache": {
+        "readPricePer1M": 0.1,
+        "writePricePer1M": 5.0
+      },
+      "officialPricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "anthropic",
+      "modelId": "claude-opus-5-5",
+      "inputPricePer1M": 4.0,
+      "outputPricePer1M": 20.0,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 512,
+        "readPricePer1M": 0.2,
+        "writePricePer1M": 5.0,
+        "ttlSeconds": 300,
+        "mode": "explicit"
+      },
+      "batch": {
+        "inputPricePer1M": 2.0,
+        "outputPricePer1M": 10.0
+      },
+      "batchCache": {
+        "readPricePer1M": 0.1,
+        "writePricePer1M": 2.5
+      },
+      "officialPricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "anthropic",
+      "modelId": "claude-sonnet-5-5",
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 10.0,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 512,
+        "readPricePer1M": 0.1,
+        "writePricePer1M": 2.5,
+        "ttlSeconds": 300,
+        "mode": "explicit"
+      },
+      "batch": {
+        "inputPricePer1M": 1.0,
+        "outputPricePer1M": 5.0
+      },
+      "batchCache": {
+        "readPricePer1M": 0.05,
+        "writePricePer1M": 1.25
+      },
+      "officialPricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "anthropic",
+      "modelId": "claude-haiku-5-5",
+      "inputPricePer1M": 0.1,
+      "outputPricePer1M": 0.5,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 512,
+        "readPricePer1M": 0.01,
+        "writePricePer1M": 0.125,
+        "ttlSeconds": 300,
+        "mode": "explicit"
+      },
+      "batch": {
+        "inputPricePer1M": 0.05,
+        "outputPricePer1M": 0.25
+      },
+      "batchCache": {
+        "readPricePer1M": 0.005,
+        "writePricePer1M": 0.0625
+      },
+      "officialPricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "google",
+      "modelId": "gemini-4-carbon",
+      "inputPricePer1M": 4.0,
+      "outputPricePer1M": 20.0,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 4096,
+        "readPricePer1M": 0.2,
+        "writePricePer1M": 4.0,
+        "ttlSeconds": null,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 2.0,
+        "outputPricePer1M": 10.0
+      },
+      "batchCache": {
+        "readPricePer1M": 0.1,
+        "writePricePer1M": 2.0
+      },
+      "officialPricingUrl": "https://aistudio.google.com/docs/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "google",
+      "modelId": "gemini-4-neon",
+      "inputPricePer1M": 3.0,
+      "outputPricePer1M": 15.0,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 4096,
+        "readPricePer1M": 0.15,
+        "writePricePer1M": 3.0,
+        "ttlSeconds": null,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 1.5,
+        "outputPricePer1M": 7.5
+      },
+      "batchCache": {
+        "readPricePer1M": 0.075,
+        "writePricePer1M": 1.5
+      },
+      "officialPricingUrl": "https://aistudio.google.com/docs/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "google",
+      "modelId": "gemini-4-hydrogen",
+      "inputPricePer1M": 1.5,
+      "outputPricePer1M": 7.5,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 4096,
+        "readPricePer1M": 0.075,
+        "writePricePer1M": 1.5,
+        "ttlSeconds": null,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 0.75,
+        "outputPricePer1M": 3.75
+      },
+      "batchCache": {
+        "readPricePer1M": 0.0375,
+        "writePricePer1M": 0.75
+      },
+      "officialPricingUrl": "https://aistudio.google.com/docs/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "google",
+      "modelId": "gemini-3.8-flash",
+      "inputPricePer1M": 0.75,
+      "outputPricePer1M": 3.75,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 4096,
+        "readPricePer1M": 0.075,
+        "writePricePer1M": 0.75,
+        "ttlSeconds": null,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 0.375,
+        "outputPricePer1M": 1.875
+      },
+      "batchCache": {
+        "readPricePer1M": 0.0375,
+        "writePricePer1M": 0.375
+      },
+      "officialPricingUrl": "https://aistudio.google.com/docs/models/gemini-3.8-flash",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "google",
+      "modelId": "gemini-3.5-flash-lite",
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 2.5,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": true,
+      "batchCacheStackingStatus": "VERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": null,
+        "readPricePer1M": 0.03,
+        "writePricePer1M": 0.3,
+        "ttlSeconds": null,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 0.15,
+        "outputPricePer1M": 1.25
+      },
+      "batchCache": {
+        "readPricePer1M": 0.015,
+        "writePricePer1M": 0.15
+      },
+      "officialPricingUrl": "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "mistral",
+      "modelId": "mistral-large-4-0",
+      "inputPricePer1M": 0.7,
+      "outputPricePer1M": 2.1,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "UNVERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 64,
+        "readPricePer1M": 0.07,
+        "writePricePer1M": 0.7,
+        "ttlSeconds": null,
+        "mode": "explicit"
+      },
+      "batch": {
+        "inputPricePer1M": 0.35,
+        "outputPricePer1M": 1.05
+      },
+      "batchCache": null,
+      "officialPricingUrl": "https://docs.mistral.ai/inference/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "mistral",
+      "modelId": "zai-glm-5-4",
+      "inputPricePer1M": 1.4,
+      "outputPricePer1M": 4.4,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "UNVERIFIED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 64,
+        "readPricePer1M": 0.14,
+        "writePricePer1M": 1.4,
+        "ttlSeconds": null,
+        "mode": "explicit"
+      },
+      "batch": {
+        "inputPricePer1M": 0.7,
+        "outputPricePer1M": 2.2
+      },
+      "batchCache": null,
+      "officialPricingUrl": "https://docs.mistral.ai/inference/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "mistral",
+      "modelId": "mistral-small-2603",
+      "inputPricePer1M": 0.15,
+      "outputPricePer1M": 0.6,
+      "supportsCaching": false,
+      "supportsBatch": true,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "NOT_APPLICABLE",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": null,
+      "cache": null,
+      "batch": {
+        "inputPricePer1M": 0.075,
+        "outputPricePer1M": 0.3
+      },
+      "batchCache": null,
+      "officialPricingUrl": "https://docs.mistral.ai/inference/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "mistral",
+      "modelId": "ministral-8b-2512",
+      "inputPricePer1M": 0.15,
+      "outputPricePer1M": 0.15,
+      "supportsCaching": false,
+      "supportsBatch": true,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "NOT_APPLICABLE",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": null,
+      "cache": null,
+      "batch": {
+        "inputPricePer1M": 0.075,
+        "outputPricePer1M": 0.075
+      },
+      "batchCache": null,
+      "officialPricingUrl": "https://docs.mistral.ai/inference/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "mistral",
+      "modelId": "ministral-3b-2512",
+      "inputPricePer1M": 0.1,
+      "outputPricePer1M": 0.1,
+      "supportsCaching": false,
+      "supportsBatch": true,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "NOT_APPLICABLE",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": null,
+      "cache": null,
+      "batch": {
+        "inputPricePer1M": 0.05,
+        "outputPricePer1M": 0.05
+      },
+      "batchCache": null,
+      "officialPricingUrl": "https://docs.mistral.ai/inference/pricing",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "deepseek",
+      "modelId": "deepseek-v4-pro",
+      "inputPricePer1M": 1.32,
+      "outputPricePer1M": 3.96,
+      "supportsCaching": true,
+      "supportsBatch": false,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "NOT_APPLICABLE",
+      "batchDiscountPercent": null,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 64,
+        "readPricePer1M": 0.044,
+        "writePricePer1M": 1.32,
+        "ttlSeconds": null,
+        "mode": "automatic"
+      },
+      "batch": null,
+      "batchCache": null,
+      "officialPricingUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "deepseek",
+      "modelId": "deepseek-flash",
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 1.2,
+      "supportsCaching": true,
+      "supportsBatch": false,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "NOT_APPLICABLE",
+      "batchDiscountPercent": null,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": 64,
+        "readPricePer1M": 0.006,
+        "writePricePer1M": 0.3,
+        "ttlSeconds": null,
+        "mode": "automatic"
+      },
+      "batch": null,
+      "batchCache": null,
+      "officialPricingUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "together",
+      "modelId": "moonshotai/Kimi-K3.1-Pro",
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 10.0,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "UNVERIFIED",
+      "batchDiscountPercent": 0,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": null,
+        "readPricePer1M": 0.2,
+        "writePricePer1M": 2.0,
+        "ttlSeconds": null,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 2.0,
+        "outputPricePer1M": 10.0
+      },
+      "batchCache": null,
+      "officialPricingUrl": "https://docs.together.ai/docs/serverless/models",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "together",
+      "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "inputPricePer1M": 0.24,
+      "outputPricePer1M": 0.96,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "UNVERIFIED",
+      "batchDiscountPercent": 0,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": null,
+        "readPricePer1M": 0.0048,
+        "writePricePer1M": 0.24,
+        "ttlSeconds": null,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 0.24,
+        "outputPricePer1M": 0.96
+      },
+      "batchCache": null,
+      "officialPricingUrl": "https://docs.together.ai/docs/serverless/models",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "together",
+      "modelId": "zai-org/GLM-5.3-Flash",
+      "inputPricePer1M": 0.15,
+      "outputPricePer1M": 0.5,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "UNVERIFIED",
+      "batchDiscountPercent": 0,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": null,
+        "readPricePer1M": 0.03,
+        "writePricePer1M": 0.15,
+        "ttlSeconds": null,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 0.15,
+        "outputPricePer1M": 0.5
+      },
+      "batchCache": null,
+      "officialPricingUrl": "https://docs.together.ai/docs/serverless/models",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "together",
+      "modelId": "Qwen/Qwen3.5-9B",
+      "inputPricePer1M": 0.17,
+      "outputPricePer1M": 0.25,
+      "supportsCaching": false,
+      "supportsBatch": true,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "NOT_APPLICABLE",
+      "batchDiscountPercent": 0,
+      "cacheStoragePricePer1MPerHour": null,
+      "cache": null,
+      "batch": {
+        "inputPricePer1M": 0.17,
+        "outputPricePer1M": 0.25
+      },
+      "batchCache": null,
+      "officialPricingUrl": "https://docs.together.ai/docs/serverless/models",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "groq",
+      "modelId": "qwen/qwen3.8-27b",
+      "inputPricePer1M": 0.8,
+      "outputPricePer1M": 4.0,
+      "supportsCaching": false,
+      "supportsBatch": false,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "NOT_APPLICABLE",
+      "batchDiscountPercent": null,
+      "cacheStoragePricePer1MPerHour": null,
+      "cache": null,
+      "batch": null,
+      "batchCache": null,
+      "officialPricingUrl": "https://console.groq.com/docs/models",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "inputPricePer1M": 0.33,
+      "outputPricePer1M": 0.71,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "PROHIBITED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": null,
+        "readPricePer1M": 0.17,
+        "writePricePer1M": 0.33,
+        "ttlSeconds": 7200,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 0.165,
+        "outputPricePer1M": 0.355
+      },
+      "batchCache": null,
+      "officialPricingUrl": "https://console.groq.com/docs/model/openai/gpt-oss-120b",
+      "checkedAt": "2026-12-17"
+    },
+    {
+      "providerId": "groq",
+      "modelId": "openai/gpt-oss-20b",
+      "inputPricePer1M": 0.17,
+      "outputPricePer1M": 0.36,
+      "supportsCaching": true,
+      "supportsBatch": true,
+      "canStackBatchAndCache": false,
+      "batchCacheStackingStatus": "PROHIBITED",
+      "batchDiscountPercent": 50,
+      "cacheStoragePricePer1MPerHour": 0.0,
+      "cache": {
+        "minCacheTokens": null,
+        "readPricePer1M": 0.09,
+        "writePricePer1M": 0.17,
+        "ttlSeconds": 7200,
+        "mode": "automatic"
+      },
+      "batch": {
+        "inputPricePer1M": 0.085,
+        "outputPricePer1M": 0.18
+      },
+      "batchCache": null,
+      "officialPricingUrl": "https://console.groq.com/docs/model/openai/gpt-oss-20b",
+      "checkedAt": "2026-12-17"
+    }
+  ],
+  "conditionalPricingRules": [
+    {
+      "ruleId": "openai-gpt6-long-context-272k",
+      "providerId": "openai",
+      "modelIds": [
+        "gpt-6.3-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6-luna"
+      ],
+      "conditionType": "prompt_length_cliff",
+      "status": "ACTIVE",
+      "thresholdTokens": 272000,
+      "thresholdMetric": "total_input_tokens_including_cached",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": "2026-09-22",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "cacheWrite",
+        "output"
+      ],
+      "multipliers": {
+        "input": 2.0,
+        "cachedRead": 2.0,
+        "cacheWrite": 2.0,
+        "output": 1.5
+      },
+      "stacksWithBatch": true,
+      "officialUrl": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "ruleId": "openai-gpt6-cache-write-12h",
+      "providerId": "openai",
+      "modelIds": [
+        "gpt-6.3-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6-luna"
+      ],
+      "conditionType": "cache_ttl_tier",
+      "status": "ACTIVE",
+      "thresholdTokens": 1024,
+      "thresholdMetric": "prompt_cache_retention_12h_responses_api",
+      "appliesToEntireRequest": false,
+      "effectiveStartDate": "2026-09-22",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "cacheWrite"
+      ],
+      "multipliers": {
+        "cacheWrite": 2.5
+      },
+      "stacksWithBatch": true,
+      "officialUrl": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "ruleId": "openai-gpt6-regional-residency",
+      "providerId": "openai",
+      "modelIds": [
+        "gpt-6.3-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6-luna"
+      ],
+      "conditionType": "regional_processing",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "data_residency_endpoint_enabled",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": "2026-03-05",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "cacheWrite",
+        "output"
+      ],
+      "multipliers": {
+        "input": 1.1,
+        "cachedRead": 1.1,
+        "cacheWrite": 1.1,
+        "output": 1.1
+      },
+      "stacksWithBatch": true,
+      "officialUrl": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "ruleId": "openai-gpt6-fast-mode",
+      "providerId": "openai",
+      "modelIds": [
+        "gpt-6.3-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6-luna"
+      ],
+      "conditionType": "speed_tier",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "service_tier_fast",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": "2026-07-30",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "cacheWrite",
+        "output"
+      ],
+      "multipliers": {
+        "input": 2.0,
+        "cachedRead": 2.0,
+        "cacheWrite": 2.0,
+        "output": 2.0
+      },
+      "stacksWithBatch": false,
+      "officialUrl": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "ruleId": "openai-gpt62-sol-ultrafast-transition",
+      "providerId": "openai",
+      "modelIds": [
+        "gpt-6.2-sol"
+      ],
+      "conditionType": "scheduled_price_change",
+      "status": "SCHEDULED_FUTURE",
+      "thresholdTokens": null,
+      "thresholdMetric": "service_tier_ultrafast",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": "2027-03-01",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "cacheWrite",
+        "output"
+      ],
+      "multipliers": {
+        "input": 6.0,
+        "cachedRead": 6.0,
+        "cacheWrite": 6.0,
+        "output": 6.0
+      },
+      "activePreTransitionMultipliers": {
+        "input": 3.0,
+        "cachedRead": 3.0,
+        "cacheWrite": 3.0,
+        "output": 3.0
+      },
+      "stacksWithBatch": false,
+      "officialUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
+    },
+    {
+      "ruleId": "openai-gpt6-background-2h-8h",
+      "providerId": "openai",
+      "modelIds": [
+        "gpt-6.3-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6-luna"
+      ],
+      "conditionType": "async_background_window",
+      "status": "ACTIVE_BETA",
+      "thresholdTokens": null,
+      "thresholdMetric": "responses_api_background_2h_or_8h",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": null,
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "output"
+      ],
+      "multipliers": {
+        "window_2h": 0.7,
+        "window_8h": 0.6
+      },
+      "stacksWithBatch": false,
+      "officialUrl": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "ruleId": "anthropic-haiku-5-5-100k-cliff",
+      "providerId": "anthropic",
+      "modelIds": [
+        "claude-haiku-5-5"
+      ],
+      "conditionType": "prompt_length_cliff",
+      "status": "ACTIVE",
+      "thresholdTokens": 100000,
+      "thresholdMetric": "total_input_tokens_including_cached",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": "2026-10-07",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "cacheWrite5m",
+        "cacheWrite1h",
+        "output"
+      ],
+      "multipliers": {
+        "input": 5.0,
+        "cachedRead": 5.0,
+        "cacheWrite5m": 5.0,
+        "cacheWrite1h": 5.0,
+        "output": 5.0
+      },
+      "stacksWithBatch": true,
+      "officialUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "ruleId": "anthropic-claude-5-1h-cache-write",
+      "providerId": "anthropic",
+      "modelIds": [
+        "claude-fable-5-2",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "conditionType": "cache_ttl_tier",
+      "status": "ACTIVE",
+      "thresholdTokens": 512,
+      "thresholdMetric": "ephemeral_ttl_3600s",
+      "appliesToEntireRequest": false,
+      "effectiveStartDate": "2026-09-22",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "cacheWrite"
+      ],
+      "multipliers": {
+        "cacheWrite": 2.0
+      },
+      "stacksWithBatch": true,
+      "officialUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "ruleId": "anthropic-claude-5-us-residency",
+      "providerId": "anthropic",
+      "modelIds": [
+        "claude-fable-5-2",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "conditionType": "regional_processing",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "inference_geo_us",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": "2026-02-11",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "cacheWrite",
+        "output"
+      ],
+      "multipliers": {
+        "input": 1.1,
+        "cachedRead": 1.1,
+        "cacheWrite": 1.1,
+        "output": 1.1
+      },
+      "stacksWithBatch": true,
+      "officialUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "ruleId": "anthropic-claude-5-fast-mode",
+      "providerId": "anthropic",
+      "modelIds": [
+        "claude-fable-5-2",
+        "claude-opus-5-5"
+      ],
+      "conditionType": "speed_tier",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "fast_mode_enabled",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": "2026-09-22",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "cacheWrite",
+        "output"
+      ],
+      "multipliers": {
+        "input": 2.0,
+        "cachedRead": 2.0,
+        "cacheWrite": 2.0,
+        "output": 2.0
+      },
+      "stacksWithBatch": false,
+      "officialUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "ruleId": "anthropic-tokenizer-expansion-4-7-plus",
+      "providerId": "anthropic",
+      "modelIds": [
+        "claude-fable-5-2",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "conditionType": "tokenizer_inflation",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "approximate_token_count_vs_pre_4_7",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": "2026-04-13",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "cacheWrite",
+        "output"
+      ],
+      "multipliers": {
+        "tokenCountApprox": 1.3
+      },
+      "stacksWithBatch": true,
+      "officialUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "ruleId": "google-gemini-4-scheduled-cache-write-2027-01-12",
+      "providerId": "google",
+      "modelIds": [
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-4-hydrogen"
+      ],
+      "conditionType": "scheduled_cache_write_change",
+      "status": "SCHEDULED_FUTURE",
+      "thresholdTokens": 4096,
+      "thresholdMetric": "implicit_cache_write_unless_opted_out",
+      "appliesToEntireRequest": false,
+      "effectiveStartDate": "2027-01-12",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "cacheWrite"
+      ],
+      "multipliers": {
+        "cacheWrite": 1.25
+      },
+      "stacksWithBatch": false,
+      "officialUrl": "https://ai.google.dev/gemini-api/docs/caching"
+    },
+    {
+      "ruleId": "google-gemini-3-8-flash-scheduled-doubling-2027-01-01",
+      "providerId": "google",
+      "modelIds": [
+        "gemini-3.8-flash"
+      ],
+      "conditionType": "scheduled_price_change",
+      "status": "SCHEDULED_FUTURE",
+      "thresholdTokens": null,
+      "thresholdMetric": "calendar_date_utc",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": "2027-01-01",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "output",
+        "cachedRead",
+        "storagePerHour"
+      ],
+      "multipliers": {
+        "input": 2.0,
+        "output": 2.0,
+        "cachedRead": 2.0,
+        "storagePerHour": 2.0
+      },
+      "stacksWithBatch": true,
+      "officialUrl": "https://aistudio.google.com/docs/models/gemini-3.8-flash"
+    },
+    {
+      "ruleId": "google-gemini-3-explicit-cache-storage",
+      "providerId": "google",
+      "modelIds": [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite"
+      ],
+      "conditionType": "explicit_cache_storage_fee",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "explicit_cached_content_resource_storage_usd_per_1m_per_hour",
+      "appliesToEntireRequest": false,
+      "effectiveStartDate": null,
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "cacheStoragePer1MPerHour"
+      ],
+      "storageUsdPer1MPerHour": {
+        "gemini-3.8-flash_through_2026_12_31": 0.5,
+        "gemini-3.8-flash_from_2027_01_01": 1.0,
+        "gemini-3.5-flash-lite": 1.0
+      },
+      "stacksWithBatch": true,
+      "officialUrl": "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite"
+    },
+    {
+      "ruleId": "google-gemini-priority-tier",
+      "providerId": "google",
+      "modelIds": [
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-4-hydrogen",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite"
+      ],
+      "conditionType": "speed_tier",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "priority_inference_tier",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": null,
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "output",
+        "cachedRead"
+      ],
+      "multipliers": {
+        "input": 1.8,
+        "output": 1.8,
+        "cachedRead": 1.8
+      },
+      "stacksWithBatch": false,
+      "officialUrl": "https://aistudio.google.com/docs/pricing"
+    },
+    {
+      "ruleId": "google-vertex-regional-endpoint-uplift",
+      "providerId": "google",
+      "modelIds": [
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-4-hydrogen",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite"
+      ],
+      "conditionType": "regional_processing",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "non_global_regional_endpoint_google_cloud",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": "2026-07-01",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "output",
+        "cachedRead"
+      ],
+      "multipliers": {
+        "input": 1.1,
+        "output": 1.1,
+        "cachedRead": 1.1
+      },
+      "stacksWithBatch": true,
+      "officialUrl": "https://cloud.google.com/model-garden/pricing"
+    },
+    {
+      "ruleId": "mistral-regional-inference-1-1x",
+      "providerId": "mistral",
+      "modelIds": [
+        "mistral-large-4-0",
+        "zai-glm-5-4",
+        "mistral-small-2603",
+        "ministral-8b-2512",
+        "ministral-3b-2512"
+      ],
+      "conditionType": "regional_processing",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "regional_endpoint_eu_or_us",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": null,
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "cacheWrite",
+        "output"
+      ],
+      "multipliers": {
+        "input": 1.1,
+        "cachedRead": 1.1,
+        "cacheWrite": 1.1,
+        "output": 1.1
+      },
+      "stacksWithBatch": false,
+      "officialUrl": "https://docs.mistral.ai/inference/regional-inference"
+    },
+    {
+      "ruleId": "mistral-priority-tier-1-75x",
+      "providerId": "mistral",
+      "modelIds": [
+        "mistral-large-4-0",
+        "zai-glm-5-4",
+        "mistral-small-2603",
+        "ministral-8b-2512",
+        "ministral-3b-2512"
+      ],
+      "conditionType": "speed_tier",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "service_tier_priority_enterprise",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": null,
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "output"
+      ],
+      "multipliers": {
+        "input": 1.75,
+        "cachedRead": 1.75,
+        "output": 1.75
+      },
+      "stacksWithBatch": false,
+      "officialUrl": "https://docs.mistral.ai/inference/priority-tier"
+    },
+    {
+      "ruleId": "deepseek-off-peak-50-pct-discount",
+      "providerId": "deepseek",
+      "modelIds": [
+        "deepseek-v4-pro",
+        "deepseek-flash"
+      ],
+      "conditionType": "time_of_day_schedule",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "outside_mon_fri_0100_0400_and_0600_1000_utc_plus_cn_holidays",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": "2026-08-16T16:00:00Z",
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "output"
+      ],
+      "multipliers": {
+        "input": 0.5,
+        "cachedRead": 0.5,
+        "output": 0.5
+      },
+      "stacksWithBatch": false,
+      "officialUrl": "https://api-docs.deepseek.com/quick_start/pricing/"
+    },
+    {
+      "ruleId": "together-us-only-geo-1-25x",
+      "providerId": "together",
+      "modelIds": [
+        "moonshotai/Kimi-K3.1-Pro",
+        "zai-org/GLM-5.3-Flash"
+      ],
+      "conditionType": "regional_processing",
+      "status": "ACTIVE",
+      "thresholdTokens": null,
+      "thresholdMetric": "us_api_together_ai_endpoint",
+      "appliesToEntireRequest": true,
+      "effectiveStartDate": null,
+      "effectiveEndDate": null,
+      "verifiedActiveAt": "2026-12-17",
+      "affectedPriceFields": [
+        "input",
+        "cachedRead",
+        "output"
+      ],
+      "multipliers": {
+        "input": 1.25,
+        "cachedRead": 1.25,
+        "output": 1.25
+      },
+      "stacksWithBatch": false,
+      "officialUrl": "https://docs.together.ai/docs/serverless/overview"
+    }
+  ]
+}
