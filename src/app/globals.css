@@ -1,26 +1,164 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Light Editorial Surfaces */
+  --bg-ivory: #faf7f2;
+  --bg-stone: #f3ede4;
+  --bg-paper: #ffffff;
+  --bg-parchment: #efe7dc;
+
+  /* Deep Wine & Burgundy Surfaces */
+  --bg-burgundy: #260614;
+  --bg-plum: #1a040e;
+  --bg-wine-black: #13030a;
+  --bg-burgundy-elevated: #340b1d;
+
+  /* Ink Tokens */
+  --ink-primary: #1c1216;
+  --ink-burgundy: #2a0818;
+  --ink-secondary: #53434a;
+  --ink-muted: #706067;
+
+  --ink-on-dark: #faf7f2;
+  --ink-on-dark-muted: #d7c7ce;
+  --ink-on-dark-subtle: #a7909a;
+
+  /* Brand & Editorial Accents */
+  --accent-crimson: #b5174d;
+  --accent-crimson-hover: #96103e;
+  --accent-rose: #d95d87;
+  --accent-champagne: #c89226;
+  --accent-champagne-soft: #e9c87b;
+  --accent-teal: #156e6c;
+  --accent-plum-data: #684b8c;
+  --accent-amber: #b86b11;
+  --accent-danger: #b42334;
+
+  /* Borders */
+  --border-light: rgba(42, 8, 24, 0.12);
+  --border-light-strong: rgba(42, 8, 24, 0.24);
+  --border-dark: rgba(250, 247, 242, 0.13);
+  --border-dark-strong: rgba(250, 247, 242, 0.26);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ivory: var(--bg-ivory);
+  --color-stone: var(--bg-stone);
+  --color-paper: var(--bg-paper);
+  --color-burgundy: var(--bg-burgundy);
+  --color-plum: var(--bg-plum);
+  --color-wine-black: var(--bg-wine-black);
+  --color-crimson: var(--accent-crimson);
+  --color-champagne: var(--accent-champagne);
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  color-scheme: light;
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(181, 23, 77, 0.14);
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+  font-family: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sunrise-horizon {
+  background:
+    radial-gradient(
+      95% 65% at 50% 108%,
+      rgba(217, 93, 135, 0.22) 0%,
+      rgba(233, 200, 123, 0.28) 42%,
+      rgba(250, 247, 242, 0) 78%
+    ),
+    var(--bg-ivory);
+}
+
+/* Accessible, high-contrast custom range input */
+input[type="range"].ft-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(42, 8, 24, 0.14);
+  cursor: pointer;
+}
+
+input[type="range"].ft-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #2a0818;
+  border: 2px solid #faf7f2;
+  box-shadow: 0 1px 4px rgba(42, 8, 24, 0.28);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+input[type="range"].ft-slider:hover::-webkit-slider-thumb {
+  background: #b5174d;
+  transform: scale(1.08);
+}
+
+input[type="range"].ft-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #2a0818;
+  border: 2px solid #faf7f2;
+  box-shadow: 0 1px 4px rgba(42, 8, 24, 0.28);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+input[type="range"].ft-slider:hover::-moz-range-thumb {
+  background: #b5174d;
+  transform: scale(1.08);
+}
+
+input[type="range"].ft-slider:focus-visible {
+  outline: none;
+}
+
+input[type="range"].ft-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(181, 23, 77, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
