@@ -11,7 +11,9 @@
     "test": "vitest run && node tests/validate-catalogue.mjs"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@supabase/supabase-js": "^2.120.1",
+    "gsap": "^3.15.1",
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",

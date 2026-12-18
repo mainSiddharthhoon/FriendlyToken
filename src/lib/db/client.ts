@@ -2,31 +2,30 @@ import "server-only";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-let supabaseAdmin: SupabaseClient | null = null;
-
-/**
- * Returns a cached server-only Supabase admin client configured with the
- * service-role key and without browser session persistence.
- */
-export function getSupabaseAdmin(): SupabaseClient {
-  if (supabaseAdmin) {
-    return supabaseAdmin;
+function normalizeSupabaseOrigin(rawUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/^["']|["']$/g, "");
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.origin;
+  } catch {
+    return trimmed.replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
   }
+}
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+export function getSupabaseAdmin(): SupabaseClient {
+  const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
-  if (!supabaseUrl || !serviceRoleKey) {
+  if (!rawUrl || !serviceRoleKey) {
     throw new Error("Supabase server environment variables are missing.");
   }
 
-  supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
+  const supabaseUrl = normalizeSupabaseOrigin(rawUrl);
+
+  return createClient(supabaseUrl, serviceRoleKey, {
     auth: {
-      autoRefreshToken: false,
       persistSession: false,
-      detectSessionInUrl: false,
+      autoRefreshToken: false,
     },
   });
-
-  return supabaseAdmin;
 }
