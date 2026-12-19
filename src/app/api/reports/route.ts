@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   createReportSnapshot,
+  getPublicReportByPublicId,
   getReportSnapshotById,
   isValidUuid,
 } from "@/lib/db/reports";
@@ -10,10 +11,63 @@ import { enforceApiRateLimit } from "@/lib/security/rate-limit";
 import { validateWorkloadLines } from "@/lib/validation/workload-schema";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const reportId = request.nextUrl.searchParams.get("id")?.trim() ?? "";
+  const rawPublicId = request.nextUrl.searchParams.get("publicId");
+  const rawReportId = request.nextUrl.searchParams.get("id");
+
+  if (rawPublicId !== null) {
+    const publicId = rawPublicId.trim();
+    if (!publicId || !isValidUuid(publicId)) {
+      return NextResponse.json(
+        { ok: false, error: "Provide a valid public report UUID via '?publicId='." },
+        { status: 400 }
+      );
+    }
+
+    const rateLimit = await enforceApiRateLimit(request, "/api/reports");
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `Too many requests. Try again in ${rateLimit.retryAfterSeconds}s.`,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateLimit.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
+    try {
+      const publicReport = await getPublicReportByPublicId(publicId);
+      if (!publicReport) {
+        return NextResponse.json(
+          { ok: false, error: "Public report not found." },
+          { status: 404 }
+        );
+      }
+
+      return NextResponse.json(
+        { ok: true, report: publicReport },
+        { status: 200 }
+      );
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: "Unable to load public report from database." },
+        { status: 500 }
+      );
+    }
+  }
+
+  const reportId = rawReportId?.trim() ?? "";
   if (!reportId || !isValidUuid(reportId)) {
     return NextResponse.json(
-      { ok: false, error: "Provide a valid internal report UUID via '?id='." },
+      {
+        ok: false,
+        error:
+          "Provide a valid report UUID via '?publicId=' or internal report UUID via '?id='.",
+      },
       { status: 400 }
     );
   }
@@ -125,6 +179,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       {
         ok: true,
         reportId: persisted.id,
+        publicId: persisted.publicId,
         engineVersion: persisted.engineVersion,
         pricingCatalogVersion: persisted.pricingCatalogVersion,
         createdAt: persisted.createdAt,

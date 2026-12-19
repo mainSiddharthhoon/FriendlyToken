@@ -11,16 +11,20 @@ import {
   getPricingByModelId,
   PRICING_CATALOG_METADATA,
 } from "@/lib/pricing/model-prices";
+import { resolveEffectivePricing } from "@/lib/pricing/apply-conditional-pricing";
 import { METERLINE_ASSUMPTION } from "@/lib/pricing/pricing-rules";
 import type { PrimaryStrategy } from "@/types/configuration";
 import type { ModelDefinition } from "@/types/models";
 import type { PricingRecord } from "@/types/pricing";
 import type {
+  AppliedConditionalRule,
   ModelGroupOptimization,
   PortfolioOptimizationResult,
   WaterfallBreakdown,
   WorkloadOptimizationResult,
 } from "@/types/results";
+
+export const ENGINE_VERSION = "1.3.0";
 import type { WorkloadLineInput } from "@/types/workload";
 import { calculateBaselineCost } from "./baseline";
 import { evaluateDowngrade } from "./downgrade";
@@ -116,17 +120,24 @@ export function optimizeWorkload(
     );
   }
 
+  const resolvedCurrent = resolveEffectivePricing(
+    currentPricing,
+    workload.avgInputTokens,
+    options?.asOfDate
+  );
+  const effectiveCurrentPricing = resolvedCurrent.effectivePricing;
+
   const c0 = calculateBaselineCost(
     workload.monthlyRequests,
     workload.avgInputTokens,
     workload.avgOutputTokens,
-    currentPricing
+    effectiveCurrentPricing
   );
 
   // Plan A — Original model evaluated across valid caching/batch scenarios
   const originalEval = evaluateModelScenarios(
     currentModel,
-    currentPricing,
+    effectiveCurrentPricing,
     workload.monthlyRequests,
     workload.avgInputTokens,
     workload.avgOutputTokens,
@@ -147,7 +158,7 @@ export function optimizeWorkload(
   const routingResult = evaluateRouting(
     workload,
     currentModel,
-    currentPricing,
+    effectiveCurrentPricing,
     currentBestCost,
     options
   );
@@ -201,8 +212,16 @@ export function optimizeWorkload(
   let recommendedSummary = "";
   let explanation = "";
   const assumptions: string[] = [];
+  const appliedRulesMap = new Map<string, AppliedConditionalRule>();
+
+  const registerRules = (rules: readonly AppliedConditionalRule[]) => {
+    for (const r of rules) {
+      appliedRulesMap.set(`${r.modelId}:${r.ruleId}`, r);
+    }
+  };
 
   if (selectedStrategy === "DOWNGRADE" && downgradeResult.bestDowngrade) {
+    registerRules(downgradeResult.bestDowngrade.appliedConditionalRules);
     const evalPlan = downgradeResult.bestDowngrade.evaluation;
     const wfCosts = getGroupWaterfallCosts(evalPlan);
     c1 = wfCosts.c1;
@@ -230,6 +249,8 @@ export function optimizeWorkload(
       explanation = `Replaces ${currentModel.displayName} with ${evalPlan.model.displayName} (${downgradeResult.bestDowngrade.taskTier}-tier for ${workload.taskType.replace("_", " ")}) using ${evalPlan.best.configurationLabel.toLowerCase()}.`;
     }
   } else if (selectedStrategy === "ROUTING" && routingResult.bestRouting) {
+    registerRules(resolvedCurrent.appliedRules);
+    registerRules(routingResult.bestRouting.appliedConditionalRules);
     const plan = routingResult.bestRouting;
     const complexWf = getGroupWaterfallCosts(plan.complexEvaluation);
     const easyWf = getGroupWaterfallCosts(plan.easyEvaluation);
@@ -275,6 +296,7 @@ export function optimizeWorkload(
     explanation = `Keeps ${complexPct}% complex requests on ${currentModel.displayName} and routes ${easyPct}% easy requests to ${plan.easyEvaluation.model.displayName}, optimising each cohort independently.`;
     assumptions.push(plan.assumptionNote);
   } else {
+    registerRules(resolvedCurrent.appliedRules);
     const wfCosts = getGroupWaterfallCosts(originalEval);
     c1 = wfCosts.c1;
     c2 = wfCosts.c2;
@@ -317,22 +339,14 @@ export function optimizeWorkload(
   }
   assumptions.push(METERLINE_ASSUMPTION.displayLabel);
 
-  // Surface conditional pricing alerts where relevant
-  if (
-    selectedModelIds.some((id) => id === "claude-haiku-5-5") &&
-    workload.avgInputTokens > 100_000
-  ) {
-    assumptions.push(
-      "Prompt tokens exceed 100K: verify Anthropic's 5x surcharge threshold for claude-haiku-5-5 in production."
-    );
+  const appliedConditionalRules = Array.from(appliedRulesMap.values());
+  for (const rule of appliedConditionalRules) {
+    assumptions.push(rule.description);
   }
-  if (
-    selectedModelIds.some((id) => id.startsWith("gpt-6")) &&
-    workload.avgInputTokens > 272_000
-  ) {
-    assumptions.push(
-      "Prompt tokens exceed 272K: verify OpenAI's 2x input / 1.5x output long-context cliff."
-    );
+  for (const warning of resolvedCurrent.warnings) {
+    if (selectedModelIds.includes(currentModel.id)) {
+      assumptions.push(warning);
+    }
   }
 
   const waterfall: WaterfallBreakdown = {
@@ -367,6 +381,9 @@ export function optimizeWorkload(
     assumptions: Array.from(new Set(assumptions)),
     skippedReasons: Array.from(new Set(skippedReasons)),
     rejectedScenarios: Array.from(new Set(rejectedScenarios)),
+    ...(appliedConditionalRules.length > 0
+      ? { appliedConditionalRules }
+      : {}),
   };
 }
 
@@ -422,7 +439,7 @@ export function optimizePortfolio(
 
   return {
     isDemoFixture: false,
-    engineVersion: "1.2.0",
+    engineVersion: ENGINE_VERSION,
     pricingCatalogCheckedAt:
       PRICING_CATALOG_METADATA.checkedAt ?? RESEARCH_AS_OF_DATE,
     portfolioCurrentCost,

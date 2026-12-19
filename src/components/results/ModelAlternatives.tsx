@@ -4,6 +4,11 @@ import { useState } from "react";
 import type { WorkloadOptimizationResult } from "@/types/results";
 import { PROVIDER_DISPLAY_NAMES } from "@/types/configuration";
 import {
+  formatModelTierBadge,
+  humanizeConfigurationText,
+  humanizeTradeOffText,
+} from "@/lib/reports/plain-english";
+import {
   formatTokenRatePer1M,
   formatUsdCompact,
 } from "@/lib/utils/currency";
@@ -73,7 +78,7 @@ export function ModelAlternatives({ workloads }: ModelAlternativesProps) {
                     </h5>
                   </div>
                   <span className="rounded-full border border-[#2A0818]/14 bg-[#FFFFFF] px-2.5 py-0.5 text-xs font-medium text-[#53434A]">
-                    {alt.taskTier}
+                    {formatModelTierBadge(alt.taskTier)}
                   </span>
                 </div>
 
@@ -94,10 +99,10 @@ export function ModelAlternatives({ workloads }: ModelAlternativesProps) {
                 </div>
 
                 <p className="mt-2.5 text-xs font-medium text-[#156E6C]">
-                  {alt.configurationLabel}
+                  {humanizeConfigurationText(alt.configurationLabel)}
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#53434A]">
-                  {alt.mainTradeOff}
+                  {humanizeTradeOffText(alt.mainTradeOff)}
                 </p>
               </div>
             </div>

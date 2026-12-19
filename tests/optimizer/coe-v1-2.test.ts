@@ -413,7 +413,12 @@ describe("Cost Optimisation Engine Version 1.2 (Deterministic Suite)", () => {
     expect(heavyResult.showMeterlineCta).toBe(true);
     expect(
       heavyResult.workloadResults[0].assumptions.some((a) =>
-        a.includes("272K")
+        a.includes("272,000 input tokens")
+      )
+    ).toBe(true);
+    expect(
+      heavyResult.workloadResults[0].appliedConditionalRules?.some(
+        (r) => r.ruleId === "openai-gpt6-long-context-272k"
       )
     ).toBe(true);
 

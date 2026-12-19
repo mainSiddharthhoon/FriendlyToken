@@ -88,17 +88,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.sunrise-horizon {
-  background:
-    radial-gradient(
-      95% 65% at 50% 108%,
-      rgba(217, 93, 135, 0.22) 0%,
-      rgba(233, 200, 123, 0.28) 42%,
-      rgba(250, 247, 242, 0) 78%
-    ),
-    var(--bg-ivory);
-}
-
 /* Accessible, high-contrast custom range input */
 input[type="range"].ft-slider {
   -webkit-appearance: none;

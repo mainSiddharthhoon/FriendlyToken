@@ -55,26 +55,6 @@ export function ArrowRightIcon({ className = "h-4 w-4", ...props }: IconProps) {
   );
 }
 
-export function ArrowLeftIcon({ className = "h-4 w-4", ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      aria-hidden="true"
-      className={className}
-      {...props}
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M15.5 10h-11m4.5-4.5L4.5 10 9 14.5"
-      />
-    </svg>
-  );
-}
-
 export function ChevronDownIcon({
   className = "h-4 w-4",
   ...props
@@ -278,27 +258,6 @@ export function InfoIcon({ className = "h-4 w-4", ...props }: IconProps) {
       <circle cx="10" cy="10" r="7.2" />
       <path strokeLinecap="round" d="M10 9v4.2" />
       <circle cx="10" cy="6.4" r="0.7" fill="currentColor" />
-    </svg>
-  );
-}
-
-export function SlidersIcon({ className = "h-4 w-4", ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.65"
-      aria-hidden="true"
-      className={className}
-      {...props}
-    >
-      <path
-        strokeLinecap="round"
-        d="M3.5 6h13M3.5 14h13"
-      />
-      <circle cx="7.5" cy="6" r="2" fill="currentColor" />
-      <circle cx="13" cy="14" r="2" fill="currentColor" />
     </svg>
   );
 }

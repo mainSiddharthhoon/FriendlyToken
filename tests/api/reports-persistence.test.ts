@@ -92,12 +92,12 @@ describe("Supabase Report Snapshot Persistence & Failure Handling (Section 13)",
     expect(json.ok).toBe(true);
     expect(json.persisted).toBe(true);
     expect(json.reportId).toBe("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
-    expect(json.engineVersion).toBe("1.2.0");
+    expect(json.engineVersion).toBe("1.3.0");
     expect(json.pricingCatalogVersion).toBe(PRICING_CATALOG_METADATA.checkedAt);
 
     expect(dbMocks.insertPayload).not.toBeNull();
     const inserted = dbMocks.insertPayload!;
-    expect(inserted.engine_version).toBe("1.2.0");
+    expect(inserted.engine_version).toBe("1.3.0");
     expect(inserted.pricing_catalog_version).toBe("2026-12-17");
     expect(Array.isArray(inserted.workload_snapshot)).toBe(true);
 

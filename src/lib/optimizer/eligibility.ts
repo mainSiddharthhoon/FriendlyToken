@@ -30,6 +30,7 @@ export interface EligibilityOptions {
     modelId: string,
     providerId: ProviderId
   ) => PricingRecord | undefined;
+  asOfDate?: string;
 }
 
 export function doesTaskTierMeetRequirement(

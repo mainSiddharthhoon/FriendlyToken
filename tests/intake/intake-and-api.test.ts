@@ -619,7 +619,7 @@ describe("AI Intake, Validation, Security & API Integration Tests", () => {
     expect(json.results.workloadResults).toHaveLength(3);
     // Exact Golden B portfolio baseline ($1,320 + $65 + $581.25 = $1,966.25)
     expect(json.results.portfolioCurrentCost).toBeCloseTo(1966.25, 8);
-    expect(json.results.engineVersion).toBe("1.2.0");
+    expect(json.results.engineVersion).toBe("1.3.0");
     expect(json.results.pricingCatalogCheckedAt).toBe("2026-12-17");
   });
 });

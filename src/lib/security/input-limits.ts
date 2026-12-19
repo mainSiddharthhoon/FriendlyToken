@@ -19,6 +19,10 @@ export const INPUT_LIMITS = {
   MAX_PERCENT: 100,
   MAX_CONFIDENCE_NOTE_LENGTH: 400,
   MAX_REQUEST_BODY_BYTES: 64 * 1024,
+  MIN_EMAIL_LENGTH: 3,
+  MAX_EMAIL_LENGTH: 320,
+  MAX_COMPANY_NAME_LENGTH: 120,
+  MAX_ROLE_LENGTH: 120,
 } as const;
 
 export function sanitizePlainText(value: unknown, maxLength: number): string {

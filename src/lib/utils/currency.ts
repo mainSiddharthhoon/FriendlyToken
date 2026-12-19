@@ -1,11 +1,22 @@
+const USD_FORMATTERS = new Map<number, Intl.NumberFormat>();
+
+function getUsdFormatter(decimals: number): Intl.NumberFormat {
+  let formatter = USD_FORMATTERS.get(decimals);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    USD_FORMATTERS.set(decimals, formatter);
+  }
+  return formatter;
+}
+
 export function formatUsd(amount: number, decimals = 0): string {
   const safeAmount = Number.isFinite(amount) ? amount : 0;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(safeAmount);
+  return getUsdFormatter(decimals).format(safeAmount);
 }
 
 export function formatUsdCompact(amount: number): string {

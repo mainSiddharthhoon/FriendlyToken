@@ -17,6 +17,14 @@ gsap.registerPlugin(useGSAP);
 
 type ProviderFilter = ProviderId | "all";
 
+const MODEL_COUNTS_BY_PROVIDER: Record<string, number> = (() => {
+  const counts: Record<string, number> = { all: MODEL_REGISTRY.length };
+  for (const pid of PROVIDER_IDS) {
+    counts[pid] = MODEL_REGISTRY.filter((m) => m.providerId === pid).length;
+  }
+  return counts;
+})();
+
 function formatCachingNote(pricing: PricingRecord | undefined): string {
   if (!pricing?.supportsCaching || !pricing.cache) {
     return "No caching";
@@ -80,14 +88,6 @@ export function ModelCatalogBrowser() {
     },
     { scope: panelRef, dependencies: [expanded, selectedProvider, reducedMotion] }
   );
-
-  const countsByProvider = useMemo(() => {
-    const counts: Record<string, number> = { all: MODEL_REGISTRY.length };
-    for (const pid of PROVIDER_IDS) {
-      counts[pid] = MODEL_REGISTRY.filter((m) => m.providerId === pid).length;
-    }
-    return counts;
-  }, []);
 
   const visibleEntries = useMemo(() => {
     const filtered =
@@ -159,7 +159,7 @@ export function ModelCatalogBrowser() {
                       : "border border-[#2A0818]/16 bg-[#FAF7F2] text-[#53434A] hover:text-[#1C1216]"
                   }`}
                 >
-                  {PROVIDER_DISPLAY_NAMES[pid] ?? pid} ({countsByProvider[pid]})
+                  {PROVIDER_DISPLAY_NAMES[pid] ?? pid} ({MODEL_COUNTS_BY_PROVIDER[pid]})
                 </button>
               );
             })}
@@ -174,7 +174,7 @@ export function ModelCatalogBrowser() {
                   : "border border-[#2A0818]/16 bg-[#FAF7F2] text-[#53434A] hover:text-[#1C1216]"
               }`}
             >
-              All ({countsByProvider.all})
+              All ({MODEL_COUNTS_BY_PROVIDER.all})
             </button>
           </div>
 

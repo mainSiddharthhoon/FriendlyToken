@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { PortfolioOptimizationResult } from "@/types/results";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { formatUsdCompact } from "@/lib/utils/currency";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -11,10 +13,18 @@ import { PriceAlertSignup } from "@/components/leads/PriceAlertSignup";
 interface MeterlineCTAProps {
   results: PortfolioOptimizationResult;
   trackedModelIds: string[];
+  canSaveReport?: boolean;
+  isPublicReport?: boolean;
 }
 
-export function MeterlineCTA({ results, trackedModelIds }: MeterlineCTAProps) {
-  const [infoExpanded, setInfoExpanded] = useState(false);
+export function MeterlineCTA({
+  results,
+  trackedModelIds,
+  canSaveReport = false,
+  isPublicReport = false,
+}: MeterlineCTAProps) {
+  const [noteVisible, setNoteVisible] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   const showEfficient = results.portfolioPreMeterlineSavings < 50;
   const showMeterline = results.portfolioWaterfall.meterlineSavings > 0;
@@ -23,6 +33,24 @@ export function MeterlineCTA({ results, trackedModelIds }: MeterlineCTAProps) {
   if (!showEfficient && !showMeterline) {
     return null;
   }
+
+  const handleExploreMeterline = () => {
+    setNoteVisible(true);
+    if (!canSaveReport) return;
+
+    const section = document.getElementById("save-report-section");
+    section?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "center",
+    });
+
+    const emailInput = document.getElementById("save-report-email");
+    if (emailInput instanceof HTMLInputElement) {
+      window.setTimeout(() => {
+        emailInput.focus({ preventScroll: true });
+      }, reducedMotion ? 0 : 350);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -90,28 +118,48 @@ export function MeterlineCTA({ results, trackedModelIds }: MeterlineCTAProps) {
                   isHighSavings ? "text-[#D7C7CE]" : "text-[#53434A]"
                 }`}
               >
-                Shown separately from normal optimisation using an assumed flat
-                20% committed-capacity discount (assignment assumption;
-                commercial terms require confirmation).
+                Shown separately from provider savings using an assumed 20%
+                committed-capacity discount (estimated assumption; commercial
+                terms require confirmation).
               </p>
             </div>
 
             {isHighSavings && (
-              <div className="shrink-0">
-                {infoExpanded ? (
-                  <p className="max-w-xs rounded-xl border border-[#E9C87B]/35 bg-[#FAF7F2]/10 px-4 py-3 text-sm text-[#E9C87B]">
-                    Meterline capacity inquiries are planned for the next
-                    release.
-                  </p>
+              <div className="flex flex-col items-start gap-2.5 lg:items-end shrink-0">
+                {canSaveReport ? (
+                  <Button
+                    variant="light"
+                    size="md"
+                    onClick={handleExploreMeterline}
+                  >
+                    Save report for Meterline review
+                    <ArrowRightIcon className="h-4 w-4" />
+                  </Button>
+                ) : isPublicReport ? (
+                  <Link
+                    href="/#optimizer"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#FAF7F2] px-5 text-sm font-medium text-[#260614] transition-colors hover:bg-[#EFE7DC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E9C87B]"
+                  >
+                    Run your own analysis
+                    <ArrowRightIcon className="h-4 w-4" />
+                  </Link>
                 ) : (
                   <Button
                     variant="light"
                     size="md"
-                    onClick={() => setInfoExpanded(true)}
+                    onClick={() => setNoteVisible(true)}
                   >
                     Explore Meterline
                     <ArrowRightIcon className="h-4 w-4" />
                   </Button>
+                )}
+
+                {noteVisible && (
+                  <p className="max-w-xs text-xs leading-relaxed text-[#E9C87B] lg:text-right">
+                    {canSaveReport
+                      ? "Saving your report keeps this analysis on hand for a potential Meterline discussion. Committed capacity is not guaranteed."
+                      : "Report saving is unavailable in this session. Committed-capacity pricing remains an estimated 20% assumption."}
+                  </p>
                 )}
               </div>
             )}

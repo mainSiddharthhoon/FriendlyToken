@@ -1,9 +1,10 @@
 import { DEFAULT_CACHE_HIT_RATE } from "@/lib/assumptions/cache-assumptions";
 import { MODEL_REGISTRY } from "@/lib/models/model-registry";
+import { resolveEffectivePricing } from "@/lib/pricing/apply-conditional-pricing";
 import { PROVIDER_DISPLAY_NAMES } from "@/types/configuration";
 import type { ModelDefinition, ModelTier } from "@/types/models";
 import type { PricingRecord } from "@/types/pricing";
-import type { ModelAlternative } from "@/types/results";
+import type { AppliedConditionalRule, ModelAlternative } from "@/types/results";
 import type { WorkloadLineInput } from "@/types/workload";
 import {
   checkFullWorkloadEligibility,
@@ -20,6 +21,7 @@ export interface DowngradeCandidate {
   pricing: PricingRecord;
   taskTier: ModelTier;
   evaluation: ModelScenarioEvaluation;
+  appliedConditionalRules: AppliedConditionalRule[];
 }
 
 export interface DowngradeResult {
@@ -47,17 +49,8 @@ function describeCandidateTradeOff(
     `${candidate.taskTier}-tier quality for ${workload.taskType.replace("_", " ")}`
   );
 
-  if (
-    candidate.model.providerId === "anthropic" &&
-    candidate.model.id === "claude-haiku-5-5" &&
-    workload.avgInputTokens > 100_000
-  ) {
-    parts.push("triggers 5x price cliff above 100K prompt tokens");
-  } else if (
-    candidate.model.providerId === "openai" &&
-    workload.avgInputTokens > 272_000
-  ) {
-    parts.push("triggers 2x input / 1.5x output cliff above 272K tokens");
+  if (candidate.appliedConditionalRules.length > 0) {
+    parts.push(candidate.appliedConditionalRules[0].description.replace(/\.$/, ""));
   } else if (
     !candidate.pricing.canStackBatchAndCache &&
     workload.batchEligiblePercent > 0 &&
@@ -116,9 +109,15 @@ export function evaluateDowngrade(
       continue;
     }
 
+    const resolved = resolveEffectivePricing(
+      eligibility.pricing,
+      workload.avgInputTokens,
+      options?.asOfDate
+    );
+
     const evaluation = evaluateModelScenarios(
       model,
-      eligibility.pricing,
+      resolved.effectivePricing,
       workload.monthlyRequests,
       workload.avgInputTokens,
       workload.avgOutputTokens,
@@ -129,9 +128,10 @@ export function evaluateDowngrade(
 
     eligibleCandidates.push({
       model,
-      pricing: eligibility.pricing,
+      pricing: resolved.effectivePricing,
       taskTier: eligibility.taskTier,
       evaluation,
+      appliedConditionalRules: resolved.appliedRules,
     });
   }
 

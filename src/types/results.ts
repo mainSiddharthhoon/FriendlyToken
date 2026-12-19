@@ -34,6 +34,16 @@ export interface WaterfallBreakdown {
   meterlineSavings: number;
 }
 
+export interface AppliedConditionalRule {
+  ruleId: string;
+  modelId: string;
+  description: string;
+  officialUrl: string;
+  thresholdTokens: number | null;
+  effectiveStartDate: string | null;
+  affectedMultipliers: Record<string, number>;
+}
+
 export interface WorkloadOptimizationResult {
   workloadId: string;
   label: string;
@@ -63,6 +73,7 @@ export interface WorkloadOptimizationResult {
   assumptions: string[];
   skippedReasons: string[];
   rejectedScenarios: string[];
+  appliedConditionalRules?: AppliedConditionalRule[];
 }
 
 export interface PortfolioOptimizationResult {

@@ -18,6 +18,7 @@ gsap.registerPlugin(useGSAP);
 
 interface ReportPersistenceMeta {
   reportId: string | null;
+  publicId: string | null;
   createdAt: string | null;
   persisted: boolean;
   persistenceWarning?: string | null;
@@ -74,6 +75,7 @@ export function OptimizerWorkspace() {
         error?: string;
         results?: PortfolioOptimizationResult;
         reportId?: string | null;
+        publicId?: string | null;
         createdAt?: string | null;
         persisted?: boolean;
         persistenceWarning?: string | null;
@@ -91,6 +93,7 @@ export function OptimizerWorkspace() {
       setCalculatedResults(data.results);
       setReportMeta({
         reportId: data.reportId ?? null,
+        publicId: data.publicId ?? null,
         createdAt: data.createdAt ?? null,
         persisted: Boolean(data.persisted),
         persistenceWarning: data.persistenceWarning ?? null,
@@ -186,6 +189,7 @@ export function OptimizerWorkspace() {
                 workloads={submittedWorkloads}
                 results={calculatedResults}
                 reportId={reportMeta?.reportId}
+                publicId={reportMeta?.publicId}
                 persisted={reportMeta?.persisted}
                 persistenceWarning={reportMeta?.persistenceWarning}
               />

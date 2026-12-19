@@ -35,10 +35,12 @@ export function getRateLimitSettings(endpoint: string): {
     DEFAULT_MAX_REQUESTS
   );
 
-  // Protect the costly Gemini intake route with the tight configured ceiling;
-  // allow higher burst headroom for deterministic optimisation & report reads.
+  // Protect the costly Gemini intake and email/alert signup endpoints with the tight
+  // configured ceiling; allow higher headroom for optimisation & report reads.
   const maxRequests =
-    endpoint === "/api/intake"
+    endpoint === "/api/intake" ||
+    endpoint === "/api/leads" ||
+    endpoint === "/api/price-alerts"
       ? configuredMax
       : Math.max(configuredMax * 3, 30);
 

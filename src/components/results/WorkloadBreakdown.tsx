@@ -1,4 +1,5 @@
 import type { WorkloadOptimizationResult } from "@/types/results";
+import { humanizeConfigurationText } from "@/lib/reports/plain-english";
 import { formatUsdCompact } from "@/lib/utils/currency";
 import { Card } from "@/components/ui/Card";
 import { ArrowRightIcon } from "@/components/ui/Icons";
@@ -25,7 +26,8 @@ function buildShortRecommendationReason(
 
   if (line.selectedPrimaryStrategy === "DOWNGRADE") {
     const targetName =
-      line.modelGroups[0]?.modelDisplayName ?? line.recommendedSummary;
+      line.modelGroups[0]?.modelDisplayName ??
+      humanizeConfigurationText(line.recommendedSummary);
     return `Switch from ${line.currentModelDisplayName} to ${targetName}. Estimated savings: ${saved}/month.`;
   }
 
@@ -53,7 +55,7 @@ export function WorkloadBreakdown({ workloads }: WorkloadBreakdownProps) {
           const recommendedDisplay =
             line.modelGroups.length === 1
               ? line.modelGroups[0].modelDisplayName
-              : line.recommendedSummary;
+              : humanizeConfigurationText(line.recommendedSummary);
 
           return (
             <div key={line.workloadId} className="py-6">

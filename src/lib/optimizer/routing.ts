@@ -4,8 +4,10 @@ import {
   getRoutingAssumptionNote,
 } from "@/lib/assumptions/routing-rules";
 import { MODEL_REGISTRY } from "@/lib/models/model-registry";
+import { resolveEffectivePricing } from "@/lib/pricing/apply-conditional-pricing";
 import type { ModelDefinition } from "@/types/models";
 import type { PricingRecord } from "@/types/pricing";
+import type { AppliedConditionalRule } from "@/types/results";
 import type { WorkloadLineInput } from "@/types/workload";
 import {
   checkRoutingEligibility,
@@ -25,6 +27,7 @@ export interface RoutingCandidatePlan {
   easyEvaluation: ModelScenarioEvaluation;
   totalMonthlyCost: number;
   assumptionNote: string;
+  appliedConditionalRules: AppliedConditionalRule[];
 }
 
 export interface RoutingResult {
@@ -104,9 +107,15 @@ export function evaluateRouting(
       continue;
     }
 
+    const resolvedCandidate = resolveEffectivePricing(
+      eligibility.pricing,
+      workload.avgInputTokens,
+      options?.asOfDate
+    );
+
     const easyEvaluation = evaluateModelScenarios(
       candidate,
-      eligibility.pricing,
+      resolvedCandidate.effectivePricing,
       easyRequests,
       workload.avgInputTokens,
       workload.avgOutputTokens,
@@ -127,6 +136,7 @@ export function evaluateRouting(
         easyEvaluation,
         totalMonthlyCost,
         assumptionNote,
+        appliedConditionalRules: resolvedCandidate.appliedRules,
       });
     }
   }

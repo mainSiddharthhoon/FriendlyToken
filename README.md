@@ -4,18 +4,20 @@ FriendlyToken is a deterministic LLM cost analysis and optimisation platform. Us
 
 ## Current Scope
 
-### Implemented (Phase 1 & Phase 2)
+### Implemented
 
 - **Editorial Product UI & Workload Builder**: Responsive landing experience, interactive multi-workload builder with inline model pricing (`$in / $out` per 1M tokens), collapsed advanced options, editable AI extraction review (`Confirm and analyse`), collapsible `Supported models & prices (27)` drawer, and GSAP animations respecting `prefers-reduced-motion`.
-- **Deterministic Cost Optimisation Engine (`COE v1.2`)**: Pure TypeScript engine in `src/lib/optimizer/` computing baseline spend, mutually exclusive model downgrade vs. small-model routing competition, prompt caching (`h = 0.85`), provider-specific batch discounts, cache/batch stacking checks (`VERIFIED`, `PROHIBITED`, `UNVERIFIED`, `NOT_APPLICABLE`), and separate Meterline committed-capacity savings (`C_meterline = C_optimized * 0.80`).
+- **Deterministic Cost Optimisation Engine (`v1.3.0`, COE v1.2 spec + verified conditional pricing)**: Pure TypeScript engine in `src/lib/optimizer/` computing baseline spend, mutually exclusive model downgrade vs. small-model routing competition, prompt caching (`h = 0.85`), provider-specific batch discounts, cache/batch stacking checks (`VERIFIED`, `PROHIBITED`, `UNVERIFIED`, `NOT_APPLICABLE`), verified dynamic conditional pricing rules (`apply-conditional-pricing.ts`: OpenAI GPT-6 `> 272K`, Anthropic Haiku 5.5 `> 100K`, and date-gated Gemini `2027-01-01` / `2027-01-12`), and separate Meterline committed-capacity savings (`C_meterline = C_optimized * 0.80`). Historical saved reports preserve their original stored engine version (`1.2.0`).
 - **Gemini Plain-English Intake (`POST /api/intake`)**: Server-side extraction via `gemini-3.5-flash-lite` into structured workload drafts with field-level `Inferred` / `Missing` / `Uncertain` provenance, model registry alias resolution, strict validation, rate limiting, and daily request/spend guardrails. Gemini never calculates prices or savings.
-- **Authoritative Optimisation & Persistence (`POST /api/optimize`, `GET /api/reports`)**: Server-side COE v1.2 execution paired with Supabase snapshot persistence (`reports` table) storing workload, pricing, and result snapshots alongside engine and catalogue versions.
-- **Sample Report**: Illustrative report route at `/report/demo-saas-support`.
+- **Authoritative Optimisation & Persistence (`POST /api/optimize`, `GET/POST /api/reports`)**: Server-side calculation paired with Supabase snapshot persistence (`reports` table) storing workload, pricing, and result snapshots alongside engine and catalogue versions.
+- **Transactional Report Email, Public Reports & Dynamic OG Images (`POST /api/leads`, `/reports/[public_id]`, `/reports/[public_id]/opengraph-image`)**: Saves lead details in `leads` before sending a responsive HTML + plain-text report link via Resend, tracks delivery status atomically to block accidental duplicates, keeps saved reports accessible even if email delivery fails, renders privacy-safe plain-English snapshots at `/reports/[public_id]`, and generates dynamic `1200×630` PNG Open Graph cards (`summary_large_image`) from saved snapshots without exposing PII.
+- **Price-Drop Alert Signup (`POST/DELETE /api/price-alerts`)**: Persists consented model-stack alert preferences in `public.price_alert_signups` with CSPRNG `unsubscribe_token`, duplicate prevention, stack updates, and unsubscribe/resubscribe handling.
+- **Sample Report**: Illustrative fixture route at `/report/demo-saas-support`.
 
-### Deferred to Phase 3
+### Remaining Operational / Deferred Items
 
-- Transactional email delivery and lead / price-alert signups (`RESEND_API_KEY`, `/api/leads`).
-- Dynamic public shareable `/report/[publicId]` URL generation and token sharing.
+- **Automated price-monitoring scheduler**: Signups are persisted via `/api/price-alerts`, but background provider price monitoring and alert notification dispatch are **not** running yet (requires a scheduled monitoring job).
+- **Live deployment & Resend domain verification**: Deploy to hosting (e.g., Vercel), verify your sending domain in Resend (SPF/DKIM), set production env vars, and check Lighthouse mobile scores on the deployed URL.
 
 ## Tech Stack
 
@@ -24,6 +26,7 @@ FriendlyToken is a deterministic LLM cost analysis and optimisation platform. Us
 - **Styling & Motion**: Tailwind CSS `4.3.3`, GSAP `^3.15.1` (`@gsap/react`)
 - **Database**: Supabase (`@supabase/supabase-js` `^2.120.1`)
 - **AI Intake**: Google Gemini (`gemini-3.5-flash-lite`, server-side REST)
+- **Transactional Email**: Resend (`resend` SDK, server-side only)
 - **Testing**: Vitest `^4.1.12` + `tests/validate-catalogue.mjs`
 
 ## Local Setup
@@ -35,13 +38,13 @@ npm install
 ```
 
 2. Copy `.env.example` to `.env.local` and set your local credentials:
-   - App: `NEXT_PUBLIC_APP_URL`
+   - Canonical URL: `NEXT_PUBLIC_APP_URL`
    - Supabase: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
    - Gemini intake: `GEMINI_API_KEY`, `LLM_INTAKE_MODEL`, `LLM_DAILY_REQUEST_LIMIT`, `LLM_DAILY_SPEND_CAP_USD`
    - Rate limiting: `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_MAX_REQUESTS`
-   - *(Phase 3, leave empty for now)*: `RESEND_API_KEY`, `EMAIL_FROM`
+   - Transactional email: `RESEND_API_KEY` and `RESEND_FROM_EMAIL` (or `EMAIL_FROM`)
 
-3. Ensure the Supabase schema from `supabase/migrations/0001_initial_schema.sql` is applied.
+3. Apply the Supabase SQL migrations in order (`supabase/migrations/0001_initial_schema.sql`, `supabase/migrations/0002_lead_email_delivery.sql`, and optionally `supabase/migrations/0003_price_alert_unique_email.sql` for case-insensitive uniqueness enforcement on `price_alert_signups`).
 
 4. Start the development server:
 
@@ -59,6 +62,36 @@ npm run dev
 | `npm test` | Run Vitest suites (`vitest run`) and `node tests/validate-catalogue.mjs` |
 | `npm run build` | Build production Next.js bundle |
 | `npm run start` | Start built production server |
+
+## Transactional Report Email & Public Reports
+
+### Required Environment Variables
+
+| Variable | Scope | Purpose |
+|---|---|---|
+| `RESEND_API_KEY` | Server-only | Resend API key used exclusively inside `src/lib/email/provider.ts`. Never expose via `NEXT_PUBLIC_`. |
+| `RESEND_FROM_EMAIL` (or `EMAIL_FROM`) | Server-only | Verified sender address (`reports@yourdomain.com` or `FriendlyToken <reports@yourdomain.com>`). Both names are supported. |
+| `NEXT_PUBLIC_APP_URL` | Canonical base URL | Origin (or base URL) used to build `/reports/[public_id]` links inside transactional emails. |
+
+### Sender Address & Canonical Base URL Configuration
+
+1. **Sender address**: Verify your sending domain in Resend (SPF/DKIM DNS records) before enabling live production delivery, then set `RESEND_FROM_EMAIL` (or `EMAIL_FROM`) to an address on that verified domain. Do not claim production readiness until domain verification and deployment environment variables are complete.
+2. **Canonical base URL**: Set `NEXT_PUBLIC_APP_URL` to your exact origin without a trailing slash (for example `http://localhost:3000` locally or `https://your-deployed-domain.example` in production). Report links are built deterministically in `src/lib/reports/public-report.ts` using `buildPublicReportUrl()`—no `localhost` or production domain is hardcoded in source code.
+
+### How the Flow Works
+
+1. `POST /api/optimize` runs COE v1.2 and persists the snapshot in `public.reports`, returning both internal `reportId` and shareable `publicId`.
+2. When a visitor submits `Save & email this report`, `POST /api/leads` validates the input (`validateLeadSubmission`), enforces per-IP HMAC-SHA256 rate limiting (`enforceApiRateLimit` with fail-closed protection), and resolves the existing report row.
+3. The server persists the lead row in `public.leads` and claims an atomic delivery state (`pending -> sending`) **before** calling Resend.
+4. `sendSavedReportEmail` sends a clean responsive HTML email plus plain-text fallback with an `Idempotency-Key` containing only portfolio figures and the canonical `/reports/[public_id]` link (no marketing lists or promotional spam).
+5. On success, `email_delivery_status` updates to `sent`. On failure, `email_delivery_status` records `failed` with a sanitized error string, the saved report stays accessible in Supabase, and the API returns `reportSaved: true`, `emailSent: false`, and the usable report link so the visitor can still open or retry sending.
+6. Repeated submits for the same `(report_id, email)` when status is already `sent` or `sending` do not trigger duplicate Resend sends.
+7. Visiting `/reports/[public_id]` (or `GET /api/reports?publicId=...`) loads only the allowlisted snapshot columns via `getPublicReportByPublicId` and `sanitizeForPublicReport`, never recalculates costs, and never exposes internal `reports.id`, emails, company names, roles, or spend bands.
+
+### Testing Email Delivery Safely
+
+- Automated tests under `tests/` use injected or mocked Resend clients and mocked Supabase responses—**no real emails are ever sent during automated tests**.
+- Keep real `RESEND_API_KEY` values strictly in local `.env.local` or deployment secrets, never in source code, tests, or documentation.
 
 ## Decisions
 

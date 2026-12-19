@@ -378,13 +378,20 @@ describe("Conditional Pricing Rules Scope & Date-Controlled Verification (Sectio
       providerLocked: true,
     };
 
-    const at100k = optimizeWorkload(baseHaiku);
-    expect(at100k.assumptions.some((a) => a.includes("100K"))).toBe(false);
+    const at100k = optimizeWorkload(baseHaiku, { asOfDate: "2026-12-19" });
+    expect(at100k.appliedConditionalRules).toBeUndefined();
     // $0.10/1M in, $0.50/1M out -> 10k * (100k*0.1 + 500*0.5)/1e6 = $102.50 baseline
     expect(at100k.currentMonthlyCost).toBeCloseTo(102.5, 8);
 
-    const above100k = optimizeWorkload({ ...baseHaiku, avgInputTokens: 100_001 });
-    expect(above100k.assumptions.some((a) => a.includes("100K"))).toBe(true);
+    const above100k = optimizeWorkload(
+      { ...baseHaiku, avgInputTokens: 100_001 },
+      { asOfDate: "2026-12-19" }
+    );
+    expect(above100k.appliedConditionalRules?.[0].ruleId).toBe(
+      "anthropic-haiku-5-5-100k-cliff"
+    );
+    // 5x cliff dynamically applied: 10k * (100,001*0.5 + 500*2.5)/1e6 = $512.505
+    expect(above100k.currentMonthlyCost).toBeCloseTo(512.505, 6);
 
     // Documented research cliff rule matches 5x multiplier specification
     const haikuRule = CONDITIONAL_PRICING_RULES.find(
@@ -410,11 +417,18 @@ describe("Conditional Pricing Rules Scope & Date-Controlled Verification (Sectio
       providerLocked: true,
     };
 
-    const at272k = optimizeWorkload(baseGpt6);
-    expect(at272k.assumptions.some((a) => a.includes("272K"))).toBe(false);
+    const at272k = optimizeWorkload(baseGpt6, { asOfDate: "2026-12-19" });
+    expect(at272k.appliedConditionalRules).toBeUndefined();
 
-    const above272k = optimizeWorkload({ ...baseGpt6, avgInputTokens: 272_001 });
-    expect(above272k.assumptions.some((a) => a.includes("272K"))).toBe(true);
+    const above272k = optimizeWorkload(
+      { ...baseGpt6, avgInputTokens: 272_001 },
+      { asOfDate: "2026-12-19" }
+    );
+    expect(above272k.appliedConditionalRules?.[0].ruleId).toBe(
+      "openai-gpt6-long-context-272k"
+    );
+    // 2x input / 1.5x output cliff dynamically applied: 1k * (272,001*16 + 500*60)/1e6 = $4,382.016
+    expect(above272k.currentMonthlyCost).toBeCloseTo(4382.016, 6);
 
     const gpt6Rule = CONDITIONAL_PRICING_RULES.find(
       (r) => r.ruleId === "openai-gpt6-long-context-272k"

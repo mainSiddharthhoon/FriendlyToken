@@ -1,13 +1,8 @@
-export function formatInteger(value: number): string {
-  if (!Number.isFinite(value)) return "0";
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 0,
-  }).format(Math.round(value));
-}
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function formatPercent(value: number, decimals = 0): string {
-  if (!Number.isFinite(value)) return "0%";
-  return `${value.toFixed(decimals)}%`;
+export function isValidUuid(value: string): boolean {
+  return UUID_REGEX.test(value.trim());
 }
 
 export function formatCompactTokens(tokens: number): string {

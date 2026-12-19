@@ -15,6 +15,7 @@ interface ResultsSectionProps {
   workloads?: readonly WorkloadLineInput[];
   results: PortfolioOptimizationResult;
   reportId?: string | null;
+  publicId?: string | null;
   persisted?: boolean;
   persistenceWarning?: string | null;
   showLeadCapture?: boolean;
@@ -25,6 +26,7 @@ export function ResultsSection({
   workloads = [],
   results,
   reportId = null,
+  publicId = null,
   persisted = false,
   persistenceWarning = null,
   showLeadCapture = true,
@@ -71,7 +73,12 @@ export function ResultsSection({
       </section>
 
       {/* Meterline kept strictly separate */}
-      <MeterlineCTA results={results} trackedModelIds={trackedModelIds} />
+      <MeterlineCTA
+        results={results}
+        trackedModelIds={trackedModelIds}
+        canSaveReport={showLeadCapture && persisted && Boolean(reportId)}
+        isPublicReport={!showLeadCapture}
+      />
 
       {/* D. Why should I trust it? */}
       <CalculationDetails
@@ -82,7 +89,14 @@ export function ResultsSection({
         persistenceWarning={persistenceWarning}
       />
 
-      {showLeadCapture && <SaveReportForm persisted={persisted} />}
+      {showLeadCapture && (
+        <SaveReportForm
+          key={reportId ?? "unsaved"}
+          reportId={reportId}
+          publicId={publicId}
+          persisted={persisted}
+        />
+      )}
     </div>
   );
 }

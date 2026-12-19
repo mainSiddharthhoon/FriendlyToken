@@ -33,7 +33,7 @@ export function SummaryCards({ results }: SummaryCardsProps) {
       id: "current",
       label: "Current monthly cost",
       target: results.portfolioCurrentCost,
-      sublabel: "Uncached standard pricing",
+      sublabel: "Standard pricing before discounts",
       barClass: "bg-[#2A0818]",
       valueClass: "text-[#1C1216]",
     },

@@ -1,5 +1,3 @@
-"use client";
-
 export function HeroPipelineDiagram() {
   return (
     <div className="rounded-2xl border border-[#2A0818]/14 bg-[#FFFFFF] p-5 shadow-[0_24px_60px_-24px_rgba(42,8,24,0.14)] sm:p-7">

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
+import { getMetadataBaseUrl } from "@/lib/reports/public-report";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -23,6 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: getMetadataBaseUrl(),
   title: {
     default: "FriendlyToken — AI Cost Analysis & Optimisation",
     template: "%s | FriendlyToken",

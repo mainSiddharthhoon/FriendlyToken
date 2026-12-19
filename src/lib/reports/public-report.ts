@@ -1,60 +1,12 @@
+import { isValidUuid } from "@/lib/utils/formatting";
 import type {
   PortfolioOptimizationResult,
   PublicReportData,
 } from "@/types/results";
-import type {
-  ExtractedWorkloadLine,
-  WorkloadLineInput,
-} from "@/types/workload";
+import type { WorkloadLineInput } from "@/types/workload";
 
 export const DEMO_PLAIN_ENGLISH_PROMPT =
   "We run a customer-support assistant on Claude Fable 5.2 handling 200,000 chats a month with a long system prompt, plus a nightly batch job on GPT-6.3 Astra that tags 300,000 support tickets.";
-
-export const DEMO_EXTRACTED_WORKLOADS: readonly ExtractedWorkloadLine[] = [
-  {
-    id: "demo-extracted-1",
-    label: "Customer Support Assistant",
-    providerId: "anthropic",
-    modelId: "claude-fable-5-2",
-    monthlyRequests: 200_000,
-    avgInputTokens: 2_400,
-    avgOutputTokens: 450,
-    taskType: "chat",
-    qualityRequirement: "GOOD_ENOUGH",
-    repeatedInputPercent: 75,
-    batchEligiblePercent: 0,
-    inferredFields: [
-      "avgInputTokens",
-      "avgOutputTokens",
-      "qualityRequirement",
-      "repeatedInputPercent",
-      "batchEligiblePercent",
-    ],
-    confidenceNote:
-      "Inferred 2,400 input / 450 output tokens and 75% repeated prefix from 'long system prompt'; live real-time chat assumed 0% batch-eligible.",
-  },
-  {
-    id: "demo-extracted-2",
-    label: "Nightly Ticket Tagging",
-    providerId: "openai",
-    modelId: "gpt-6.3-astra",
-    monthlyRequests: 300_000,
-    avgInputTokens: 1_600,
-    avgOutputTokens: 120,
-    taskType: "classification_extraction",
-    qualityRequirement: "CHEAPEST_THAT_WORKS",
-    repeatedInputPercent: 70,
-    batchEligiblePercent: 100,
-    inferredFields: [
-      "avgInputTokens",
-      "avgOutputTokens",
-      "qualityRequirement",
-      "repeatedInputPercent",
-    ],
-    confidenceNote:
-      "Classified 'nightly batch job that tags tickets' as classification_extraction with 100% batch eligibility and concise 120-token structured output.",
-  },
-];
 
 export const EXAMPLE_WORKLOAD_PRESETS: Record<
   "saas_high" | "startup_mid" | "efficient_low",
@@ -663,6 +615,92 @@ export const DEMO_RESULTS_BY_ID: Record<string, PortfolioOptimizationResult> = {
   },
 };
 
+export function getPublicReportPath(publicId: string): string {
+  const cleanId = publicId.trim();
+  if (!cleanId) {
+    throw new Error("A non-empty public report ID is required.");
+  }
+  return `/reports/${encodeURIComponent(cleanId)}`;
+}
+
+export function normalizeAppBaseUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/^["']|["']$/g, "");
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error("Application canonical base URL is not a valid URL.");
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("Application canonical base URL must use http or https.");
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error("Application canonical base URL must not contain credentials.");
+  }
+
+  const normalizedPath = parsed.pathname.replace(/\/+$/, "");
+  return `${parsed.origin}${normalizedPath}`;
+}
+
+export function getConfiguredAppBaseUrl(): string | null {
+  const isPreview = process.env.VERCEL_ENV === "preview";
+  const vercelHost = isPreview
+    ? process.env.VERCEL_URL?.trim() ||
+      process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+    : process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+      process.env.VERCEL_URL?.trim();
+
+  const candidates = [
+    process.env.NEXT_PUBLIC_APP_URL?.trim(),
+    process.env.APP_URL?.trim(),
+    vercelHost ? `https://${vercelHost.replace(/^https?:\/\//i, "")}` : "",
+  ];
+
+  for (const candidate of candidates) {
+    if (candidate) {
+      return candidate;
+    }
+  }
+
+  return null;
+}
+
+export function getMetadataBaseUrl(): URL {
+  const configured = getConfiguredAppBaseUrl();
+  if (configured) {
+    try {
+      return new URL(normalizeAppBaseUrl(configured));
+    } catch {
+      // Fall through to local origin fallback if env var is malformed.
+    }
+  }
+
+  const port = process.env.PORT?.trim();
+  const safePort = port && /^\d+$/.test(port) ? port : "3000";
+  return new URL(`http://localhost:${safePort}`);
+}
+
+export function buildPublicReportUrl(
+  publicId: string,
+  baseUrlOverride?: string
+): string {
+  const cleanId = publicId.trim();
+  if (!isValidUuid(cleanId)) {
+    throw new Error("Public report ID must be a valid UUID.");
+  }
+
+  const rawBaseUrl = baseUrlOverride?.trim() || getConfiguredAppBaseUrl();
+  if (!rawBaseUrl) {
+    throw new Error(
+      "Canonical application URL (NEXT_PUBLIC_APP_URL) is not configured."
+    );
+  }
+
+  const normalizedBase = normalizeAppBaseUrl(rawBaseUrl);
+  return `${normalizedBase}${getPublicReportPath(cleanId)}`;
+}
+
 export function sanitizeForPublicReport(data: {
   publicId: string;
   createdAt: string;
@@ -673,12 +711,15 @@ export function sanitizeForPublicReport(data: {
   results: PortfolioOptimizationResult;
   email?: string;
   companyName?: string;
+  role?: string;
+  monthlySpendBand?: string;
 }): PublicReportData {
-  // Explicitly strip email and companyName so private lead fields never leak.
+  // Explicitly construct a minimal allowlisted shape so private lead fields and
+  // internal report primary keys are never exposed in public report responses.
   return {
     publicId: data.publicId,
     createdAt: data.createdAt,
-    isDemoFixture: data.isDemoFixture,
+    isDemoFixture: Boolean(data.isDemoFixture),
     title: data.title,
     summaryNote: data.summaryNote,
     workloads: data.workloads,

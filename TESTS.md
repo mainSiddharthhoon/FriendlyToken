@@ -10,10 +10,10 @@ npm test
 
 Which runs:
 
-1. `vitest run` across all 6 Vitest suites under `tests/`
+1. `vitest run` across all 10 Vitest suites under `tests/` (`58` tests total)
 2. `node tests/validate-catalogue.mjs` (18-point model and pricing catalog integrity check)
 
-All external APIs (Gemini and Supabase) are mocked in automated tests so CI runs deterministically without live secrets.
+All external APIs (Gemini, Resend, and Supabase) are mocked in automated tests so CI runs deterministically without live secrets or real email sends.
 
 ---
 
@@ -53,12 +53,29 @@ All external APIs (Gemini and Supabase) are mocked in automated tests so CI runs
 ### 6. [`tests/api/reports-persistence.test.ts`](tests/api/reports-persistence.test.ts) (2 tests)
 - Verifies exact Supabase `reports` insert payload (`pricing_snapshot`, `engine_version: "1.2.0"`, `pricing_catalog_version: "2026-12-17"`, `workload_snapshot`) and honest failure handling (`persisted: false`, `reportId: null`, warning on `/api/optimize`; HTTP `500` on `/api/reports` `POST`) without fabricated success states.
 
+### 7. [`tests/leads/transactional-email-and-public-reports.test.ts`](tests/leads/transactional-email-and-public-reports.test.ts) (10 tests)
+- Covers valid lead submission ordering (lead saved & claimed `'sending'` before Resend call), legacy `EMAIL_FROM` + `RESEND_FROM_EMAIL` support, email/header-injection/UUID/spend-band validation, HTML escaping & plain-text email templates via mocked Resend client, Resend failure recovery & retry without deleting saved `reports`, canonical `NEXT_PUBLIC_APP_URL` URL generation without hardcoded defaults, public report snapshot retrieval without re-running `optimizePortfolio`, invalid/missing `public_id` handling, strict PII/internal-ID stripping verification, duplicate/concurrent email send protection, fail-closed rate limiting, and plain-English presentation/deduplication helpers.
+
+### 8. [`tests/og/opengraph-and-metadata.test.ts`](tests/og/opengraph-and-metadata.test.ts) (4 tests)
+- Verifies `1200×630` PNG image route exports (`alt`, `size`, `contentType`), `buildReportOgViewModel` formatting and separate Meterline display, invalid/missing/failing DB lookup graceful fallbacks without exposing PII, and `summary_large_image` Twitter metadata without overriding the colocated `opengraph-image`.
+
+### 9. [`tests/leads/price-alerts-and-meterline.test.ts`](tests/leads/price-alerts-and-meterline.test.ts) (4 tests)
+- Covers valid price-drop alert creation with CSPRNG unsubscribe tokens, honest `monitoringActive: false` messaging, email/consent/empty-stack/unknown-model validation, duplicate active prevention, stack merging, unsubscribe (`DELETE ?token=`) & resubscribe token rotation, DB failure handling, and fail-closed rate limiting.
+
+### 10. [`tests/optimizer/conditional-pricing.test.ts`](tests/optimizer/conditional-pricing.test.ts) (4 tests)
+- Verifies dynamic calculation without mutating `MODEL_PRICES` for `anthropic-haiku-5-5-100k-cliff` (`5×` across baseline/cache/batch strictly above `100,000` input tokens), `openai-gpt6-long-context-272k` (`2×` input/cache, `1.5×` output strictly above `272,000` input tokens), `google-gemini-3-8-flash-scheduled-doubling-2027-01-01` (date-gated `2×` excluding unlisted `cacheWrite`), and `google-gemini-4-scheduled-cache-write-2027-01-12` (date- and token-gated `1.25×` `cacheWrite` leaving `batchCache.writePricePer1M` unadjusted with warning).
+
 ---
 
-## Stored Conditional Pricing Rules Not Dynamically Multiplied in COE v1.2
+## Conditional Pricing Rules Status (Engine v1.3.0)
 
-[`src/lib/pricing/conditional-pricing-rules.ts`](src/lib/pricing/conditional-pricing-rules.ts) stores 20 researched provider rules (`CONDITIONAL_PRICING_RULES`). Currently, `src/lib/optimizer/optimizer.ts` surfaces informational warning notes for:
-- `anthropic-haiku-5-5-100k-cliff` (`> 100,000` tokens, `5x` multiplier)
-- `openai-gpt6-long-context-272k` (`> 272,000` tokens, `2x` input/cache, `1.5x` output)
+[`src/lib/pricing/conditional-pricing-rules.ts`](src/lib/pricing/conditional-pricing-rules.ts) stores 20 researched provider rules (`CONDITIONAL_PRICING_RULES`).
 
-The deterministic pricing arithmetic does **not** dynamically multiply rates for those rules yet, nor does it dynamically evaluate the remaining 18 stored conditional rules (optional latency tiers `openai-gpt6-fast-mode`, `openai-gpt62-sol-ultrafast-transition`, `openai-gpt6-background-2h-8h`, `anthropic-claude-5-fast-mode`, `google-gemini-priority-tier`, `mistral-priority-tier-1-75x`; optional data-residency uplifts `openai-gpt6-regional-residency`, `anthropic-claude-5-us-residency`, `google-vertex-regional-endpoint-uplift`, `mistral-regional-inference-1-1x`, `together-us-only-geo-1-25x`; optional longer-TTL write tiers `openai-gpt6-cache-write-12h`, `anthropic-claude-5-1h-cache-write`; tokenizer inflation metadata `anthropic-tokenizer-expansion-4-7-plus`; DeepSeek off-peak UTC window `deepseek-off-peak-50-pct-discount`; explicit storage fee metadata `google-gemini-3-explicit-cache-storage`; and scheduled future price transitions `google-gemini-4-scheduled-cache-write-2027-01-12` and `google-gemini-3-8-flash-scheduled-doubling-2027-01-01`).
+**Dynamically applied in `src/lib/pricing/apply-conditional-pricing.ts` (`engineVersion: "1.3.0"`):**
+- `anthropic-haiku-5-5-100k-cliff` (`> 100,000` input tokens, `5×` across input/output/cache/batch/batchCache)
+- `openai-gpt6-long-context-272k` (`> 272,000` input tokens, `2×` input/cache, `1.5×` output, stacks with batch)
+- `google-gemini-3-8-flash-scheduled-doubling-2027-01-01` (UTC date `>= 2027-01-01`, `2×` input/output/cachedRead/storage; `cacheWrite` unchanged)
+- `google-gemini-4-scheduled-cache-write-2027-01-12` (UTC date `>= 2027-01-12` and `>= 4,096` input tokens, `1.25×` `cacheWrite`; batch-cache write left unadjusted with warning)
+
+**Left intentionally unapplied (optional user-elected tiers or missing runtime inputs not captured in `WorkloadLineInput`):**
+- Remaining 16 rules: optional latency tiers (`openai-gpt6-fast-mode`, `openai-gpt62-sol-ultrafast-transition`, `openai-gpt6-background-2h-8h`, `anthropic-claude-5-fast-mode`, `google-gemini-priority-tier`, `mistral-priority-tier-1-75x`); optional residency uplifts (`openai-gpt6-regional-residency`, `anthropic-claude-5-us-residency`, `google-vertex-regional-endpoint-uplift`, `mistral-regional-inference-1-1x`, `together-us-only-geo-1-25x`); optional longer-TTL write tiers (`openai-gpt6-cache-write-12h`, `anthropic-claude-5-1h-cache-write`); approximate tokenizer inflation metadata (`anthropic-tokenizer-expansion-4-7-plus`); DeepSeek UTC off-peak window (`deepseek-off-peak-50-pct-discount`); and explicit storage-hour fee metadata (`google-gemini-3-explicit-cache-storage`).
