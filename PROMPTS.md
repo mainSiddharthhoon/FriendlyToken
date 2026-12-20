@@ -83,3 +83,17 @@ Every Gemini response is verified by [`src/lib/validation/intake-schema.ts`](src
 - Maps unambiguous display names or curated family shorthands (e.g. `"GPT-6 Astra"` → `gpt-6.3-astra`) while marking `needsModelReview: true` and populating `uncertainFields`.
 - Rejects negative numbers, NaN, out-of-range request counts (`1..1,000,000,000`), tokens exceeding the model's verified `maxInputTokens` / `maxOutputTokens` / `contextWindow`, and invalid percentages (`0..100`).
 - Forces interactive confirmation inside [`ExtractedWorkloadReview`](src/components/workload/ExtractedWorkloadReview.tsx) prior to calling `POST /api/optimize`.
+
+---
+
+## 5. Why This Prompt Is Structured This Way & Iteration Notes
+
+- **Hard separation of extraction vs. calculation:** Rule 1 forbids dollar arithmetic, discounts, or recommendations so Gemini never leaks LLM-guessed pricing into the deterministic engine.
+- **Full active catalogue injected at runtime:** Injecting exact `providerId`, `modelId`, `displayName`, `providerTier`, and `contextWindow` from `MODEL_REGISTRY` grounds output IDs instead of relying on stale model names in model weights.
+- **Four-bucket provenance (`supplied` / `inferred` / `missing` / `uncertain`):** Users often write qualitative descriptions ("long system prompt", "overnight reports") without token counts. Splitting explicit values from inferred defaults lets the Human Review Gate highlight exactly what the visitor should double-check.
+- **Low temperature (`0.1`) + JSON MIME mode + `stripJsonCodeFences`:** Reduces creative paraphrasing and tolerates occasional markdown-fenced JSON from the model while rejecting truly malformed payloads (`MALFORMED_JSON`).
+- **Curated shorthand review (`src/lib/intake/normalize.ts`):** Early prompt/testing considerations showed real users write family shorthands like `"GPT-6 Astra"` or `"Claude Sonnet"` instead of exact catalogue slugs (`gpt-6.3-astra`, `claude-sonnet-5-5`). Rejecting them outright caused unnecessary friction, while silently guessing risked mispricing—so `CURATED_MODEL_ALIASES` maps them to active IDs **and forces `needsModelReview: true`**, surfacing them in `uncertainFields`.
+- **What did not work / was intentionally rejected:**
+  - *Silently defaulting missing numeric fields to `0`:* Replaced by explicit rejection in `validateIntakeExtractionResponse` (`tests/intake/intake-and-api.test.ts` #7) so malformed model payloads cannot silently turn into zero-cost workloads.
+  - *Skipping validation after `responseMimeType: "application/json"`:* JSON MIME mode still permits wrong enums, invented IDs, or out-of-bounds tokens; strict TypeScript validation runs unconditionally on every response.
+  - *Separate extraction-plus-recommendation prompt:* Not used; keeping recommendations out of the prompt ensures every recommendation traces to deterministic code, `MODEL_TIERS.md`, and `PRICING_SOURCES.md`.

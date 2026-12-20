@@ -194,3 +194,4 @@ Primary independent benchmarks: **Arena Agent Index** (`huggingface.co/spaces/lm
 - **DeepSeek (`deepseek`) Gap:** Only 2 active first-party API models exist (`deepseek-v4-pro` as `flagship`, `deepseek-flash` as `small`); `mid` providerTier is absent and not invented.
 - **Groq (`groq`) Gap:** Only 3 active self-serve PAYG text models exist (`qwen/qwen3.8-27b` [Preview] and `openai/gpt-oss-120b` as `mid`, `openai/gpt-oss-20b` as `small`); self-serve `flagship` providerTier is absent and not invented.
 - **Unassigned Task Tiers:** Any model listed as `undefined` for a `TaskType` above has no entry in `taskTiers[taskType]` and must not be inferred from `providerTier`.
+- **Together AI ID Alias Note:** Rows referencing `together:DeepSeek-V4.1-Flash-1214` correspond directly to exact catalogue ID `deepseek-ai/DeepSeek-V4.1-Flash-1214`.

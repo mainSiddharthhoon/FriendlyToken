@@ -1,81 +1,145 @@
 # Automated Test Suite & Verification Guide
 
-FriendlyToken's test suite verifies catalog consistency, independent financial calculations for Cost Optimisation Engine Version 1.2 (COE v1.2), scenario competition without double-counting, Meterline committed-capacity arithmetic, conditional pricing rule metadata, Gemini intake & strict validation, Supabase snapshot persistence, and mathematical invariants across generated workloads.
+FriendlyToken's automated test suite verifies catalogue integrity, independent golden cost calculations for Cost Optimisation Engine `v1.3.0` (frozen COE v1.2 spec + 4 verified unconditional conditional pricing rules), scenario competition without double-counting, UTC/token boundary cliffs, Meterline arithmetic, Gemini intake schema validation and budget guards, Supabase persistence, transactional email delivery, dynamic Open Graph images, and catalogue-based price-drop monitoring.
 
-Execute the entire automated test suite via:
+## How to Run
+
+Run the entire suite locally (identical to `.github/workflows/ci.yml`):
 
 ```bash
 npm test
 ```
 
-Which runs:
+Which executes:
+1. `npx vitest run` — **11 test files, 64 automated tests**
+2. `node tests/validate-catalogue.mjs` — **18 catalogue integrity checks** (27 models, 27 pricing records, 7 providers, 20 conditional rules)
 
-1. `vitest run` across all 10 Vitest suites under `tests/` (`58` tests total)
-2. `node tests/validate-catalogue.mjs` (18-point model and pricing catalog integrity check)
+All external APIs (Gemini, Resend, Supabase) are mocked in automated tests so CI runs deterministically without live secrets or real email sends.
 
-All external APIs (Gemini, Resend, and Supabase) are mocked in automated tests so CI runs deterministically without live secrets or real email sends.
+## Latest Verified Run (`2026-12-20`)
+
+- `npm test`: **11/11 Vitest files, 64/64 tests passed** (`3.44s`), **18/18 catalogue validation checks passed**.
+- Note: GitHub Actions CI on commit `2a9f157` (`main`) completed with status **`success`** (`lint`, `typecheck`, `test`, `build`).
+
+## Assignment Minimum Coverage Check
+
+- **Minimum 8 automated tests:** **64 Vitest tests + 18 catalogue checks** (exceeds minimum).
+- **At least 5 cost-engine tests:** 25 cost-engine tests across 4 optimizer suites (`golden-and-levers.test.ts` [6], `coe-v1-2.test.ts` [8], `scenarios-and-invariants.test.ts` [7], `conditional-pricing.test.ts` [4]), including dedicated non-double-counting tests (`coe-v1-2.test.ts` #7 and `scenarios-and-invariants.test.ts` adversarial fixture).
+- **At least 2 LLM output-validation tests:** Covered in `intake-and-api.test.ts` (#1, #2, #7 — structured extraction, malformed JSON/unknown model/negative count rejection, missing numeric field rejection with no silent `0` defaults).
 
 ---
 
-## Test Files & Purpose
+## Complete Automated Test Inventory
 
 ### 1. [`tests/catalogue.test.ts`](tests/catalogue.test.ts) (5 tests)
-- Verifies all 27 active models map across all 7 providers with consistent Google IDs.
-- Confirms every `MODEL_REGISTRY` entry aligns with `MODEL_PRICES` (`checkedAt: 2026-12-17`).
-- Checks missing-tier provider gaps, task-specific tier separation, `batchCache` pricing presence, and the server-env error guard on `getSupabaseAdmin`.
+Run individually: `npx vitest run tests/catalogue.test.ts`
+- `exposes 27 models across 7 providers with consistent google IDs`
+- `preserves provider catalogue gaps without inventing missing tiers`
+- `separates task-specific tiers and easy-request routing eligibility`
+- `preserves 27 pricing records, stacking statuses, and 20 conditional rules`
+- `throws a generic error when required server env vars are missing`
 
 ### 2. [`tests/optimizer/golden-and-levers.test.ts`](tests/optimizer/golden-and-levers.test.ts) (6 tests)
-- **Golden Test Case A (Single Workload Baseline)**:
-  - Inputs: `openai` / `gpt-6.2-sol` (`$2.00` input, `$10.00` output per 1M), `80,000` requests, `6,000` avg input tokens, `1,200` avg output tokens, `code_generation`, `MUST_STAY_FRONTIER`, `0%` repeated input, `0%` batch eligible.
-  - Expected output verified independently: `80,000 × 6,000 × $2 / 1e6 + 80,000 × 1,200 × $10 / 1e6 = $960 + $960 = $1,920/month`.
-- **Golden Test Case B (Three-Workload Portfolio Baseline)**:
-  - Workload 1 (`gpt-6.2-sol`, `120k`, `3,000` in, `500` out): `120,000 × (3,000 × 2 + 500 × 10) / 1e6 = $1,320.00`.
-  - Workload 2 (`claude-haiku-5-5`, `500k`, `800` in, `100` out, `$0.10/$0.50`): `500,000 × (800 × 0.1 + 100 × 0.5) / 1e6 = $65.00`.
-  - Workload 3 (`gemini-4-hydrogen`, `25k`, `8,000` in, `1,500` out, `$1.50/$7.50`): `25,000 × (8,000 × 1.5 + 1,500 × 7.5) / 1e6 = $581.25`.
-  - Expected portfolio total verified independently: `$1,320 + $65 + $581.25 = $1,966.25/month` (invariant across optimisation constraints).
-- **Model Downgrade Eligibility**: Verifies task-specific `taskTiers[taskType]` lookup, separation from `providerTier`, `MUST_STAY_FRONTIER` / `GOOD_ENOUGH` / `CHEAPEST_THAT_WORKS` rules, and exclusion of missing task evidence, `maxOutputTokens === null`, exceeding `contextWindow`, and `availability === "deprecated"`.
-- **Routing Cohort & Boundaries**: Verifies small-tier + `routingEligibleTaskTypes` gates, `MUST_STAY_FRONTIER` routing lock, exact cohort reconciliation (`$1,800 + $22.50 = $1,822.50`), and `0%` / `100%` routing share boundaries.
-- **Prompt Caching Formula & Hit Rates**: Verifies `R * (T_nonrepeat * Pi + T_repeat * h * P_read + T_repeat * (1-h) * P_write) / 1e6 + outputCost` at `h = 0.85`, `h = 1.0`, and `h = 0.0` (refusing caching when 0% hit increases cost), plus `0%` repeat, unsupported caching, below-minimum gates, and `minCacheTokens === null`.
-- **Batch Processing & Batch+Cache Matrix**: Verifies `0%` / `35%` / `100%` batch cohorts, 0%-discount Together Batch API producing `$0` fake savings, unsupported DeepSeek Batch API, and all 4 stacking states (`VERIFIED`, `PROHIBITED`, `UNVERIFIED`, `NOT_APPLICABLE`).
+Run individually: `npx vitest run tests/optimizer/golden-and-levers.test.ts`
+- `Golden Test Case A: Single Workload Baseline — gpt-6.2-sol must equal $1,920/month` (independent arithmetic)
+- `Golden Test Case B: Three-Workload Portfolio — baseline must remain $1,966.25/month` (`$1,320 + $65 + $581.25`)
+- `filters by taskTiers[taskType], separates providerTier from taskTier, and excludes missing/null/deprecated models`
+- `enforces small-tier + routingEligibleTaskTypes, reconciles cohorts, and verifies 0% and 100% routing boundaries`
+- `matches exact COE v1.2 formula across thresholds, cache hit rates (0%, 85%, 100%), null floors, and unsupported providers`
+- `calculates batch cohorts separately, refuses 0% discount hype, and tests VERIFIED / PROHIBITED / UNVERIFIED / NOT_APPLICABLE`
 
-### 3. [`tests/optimizer/scenarios-and-invariants.test.ts`](tests/optimizer/scenarios-and-invariants.test.ts) (7 tests)
-- **Scenario Competition & Adversarial Double-Counting**: Confirms Original vs. Downgrade vs. Routing compete independently, Downgrade and Routing never stack together, routing wins cleanly when cheaper than downgrade, and adversarial overlapping levers cannot overcount savings.
-- **Meterline & Negative Delta Arithmetic**: Verifies `C_meterline = C_optimized × 0.80`, honest negative primary savings when higher-base-rate + cheap caching wins (`-$200` primary + `+$443.70` caching = `+$243.70` net), and independent `< $50` / `> $1,000` thresholds (including simultaneous triggers).
-- **Conditional Pricing Rules**: Verifies Anthropic `claude-haiku-5-5` `100,000`-token and OpenAI `gpt-6.*` `272,000`-token threshold alerts plus Google Gemini `2027-01-12` date-controlled scheduled rule checks (confirming future rates remain inactive prior to `2027-01-12`).
-- **Mathematical Invariants Sweep**: Asserts finite numbers, cohort cost sums, exact waterfall reconciliation, mutual exclusion, `0.80` Meterline factor, `12×` annual multiplication, and valid stacking across 48 diverse generated workloads and mixed portfolios.
+### 3. [`tests/optimizer/coe-v1-2.test.ts`](tests/optimizer/coe-v1-2.test.ts) (8 tests)
+Run individually: `npx vitest run tests/optimizer/coe-v1-2.test.ts`
+- `1. computes baseline monthly expenditure accurately from catalog pricing`
+- `2. enforces task-specific tiers, null output limits, and context ceilings in downgrade eligibility`
+- `3. selects valid downgrade targets using C_best(model) while respecting MUST_STAY_FRONTIER & providerLocked`
+- `4. disables routing on MUST_STAY_FRONTIER and competes routing vs downgrade cleanly otherwise`
+- `5. applies exact COE v1.2 caching formula and enforces minimum token floors & null handling`
+- `6. respects batch processing cohorts, 0% discounts, and VERIFIED vs PROHIBITED stacking`
+- `7. never double-counts levers and reconciles every waterfall and portfolio total exactly`
+- `8. enforces $50 / $1,000 portfolio thresholds and surfaces long-context cliff notices`
 
-### 4. [`tests/optimizer/coe-v1-2.test.ts`](tests/optimizer/coe-v1-2.test.ts) (8 tests)
-- Core COE v1.2 regression suite covering baseline calculation, `taskTiers`/`null` limits, `MUST_STAY_FRONTIER` & `providerLocked`, routing competition, caching floor & null minimum checks, batch cohorts & stacking flags, multi-workload waterfall reconciliation, and long-context warnings.
+### 4. [`tests/optimizer/scenarios-and-invariants.test.ts`](tests/optimizer/scenarios-and-invariants.test.ts) (7 tests)
+Run individually: `npx vitest run tests/optimizer/scenarios-and-invariants.test.ts`
+- `adversarial fixture catches naive additive lever summing and prevents double counting`
+- `picks Routing over Downgrade when Routing produces the lowest total monthly cost`
+- `preserves negative primary savings honestly when caching makes a higher-base model win overall`
+- `evaluates <$50 pre-Meterline and >$1,000 Meterline thresholds independently (including simultaneous trigger)`
+- `flags Anthropic Haiku 100K and OpenAI GPT-6 272K thresholds in assumptions and verifies documented rule metadata`
+- `verifies Google Gemini scheduled cache-write rule respects controlled UTC transition date without using real clock`
+- `enforces all financial reconciliation invariants across 48 diverse generated workloads and mixed portfolios`
 
-### 5. [`tests/intake/intake-and-api.test.ts`](tests/intake/intake-and-api.test.ts) (8 tests)
-- Verifies structured Gemini extraction with user confirmation gate, shorthand model review flagging, rejection of malformed JSON / unknown models / unknown providers / negative counts / missing required numeric fields (no silent `0` defaults) / fractional or oversize tokens, timeout budget release, `$5.00` daily budget cap isolation (`POST /api/optimize` continues uninterrupted), HMAC-SHA256 rate limiting, and immunity to client-tampered prices/savings.
+### 5. [`tests/optimizer/conditional-pricing.test.ts`](tests/optimizer/conditional-pricing.test.ts) (4 tests)
+Run individually: `npx vitest run tests/optimizer/conditional-pricing.test.ts`
+- `applies Anthropic claude-haiku-5-5 5x cliff strictly above 100,000 input tokens across baseline, cache, and batch without mutating catalog` (boundaries `99,999` / `100,000` / `100,001`, non-300s TTL guard, end-to-end `CACHING_BATCH` at `120,000`)
+- `applies OpenAI GPT-6 2x input/cache and 1.5x output cliff strictly above 272,000 input tokens across all four GPT-6 models` (boundaries `271,999` / `272,000` / `272,001`, end-to-end `CACHING_BATCH`)
+- `gates Google Gemini 3.8 Flash doubling strictly on UTC date >= 2027-01-01 without touching unlisted cacheWrite` (incl. `2027-01-01T00:30:00+05:30` UTC check, non-zero `storagePerHour`, end-to-end `optimizeWorkload`)
+- `gates Google Gemini 4 cache-write 1.25x rule strictly on UTC >= 2027-01-12 and >= 4,096 input tokens across all Gemini 4 models` (incl. `4,095` / `4,096` / `4,097`, `2027-01-12T00:30:00+05:30`, warning emitted, end-to-end caching delta `+$2.304`)
 
-### 6. [`tests/api/reports-persistence.test.ts`](tests/api/reports-persistence.test.ts) (2 tests)
-- Verifies exact Supabase `reports` insert payload (`pricing_snapshot`, `engine_version: "1.2.0"`, `pricing_catalog_version: "2026-12-17"`, `workload_snapshot`) and honest failure handling (`persisted: false`, `reportId: null`, warning on `/api/optimize`; HTTP `500` on `/api/reports` `POST`) without fabricated success states.
+### 6. [`tests/intake/intake-and-api.test.ts`](tests/intake/intake-and-api.test.ts) (8 tests)
+Run individually: `npx vitest run tests/intake/intake-and-api.test.ts`
+- `1. validates and returns structured Gemini extraction with user confirmation gate`
+- `2. rejects malformed Gemini JSON, unknown models, negative counts, and out-of-range inputs with manual fallback`
+- `3. releases reserved LLM budget on provider timeout and exercises Gemini fetch client safely`
+- `4. halts AI intake when daily $5/request budget is exhausted while deterministic optimise continues working`
+- `5. hashes client IPs with HMAC and enforces rate limits safely`
+- `6. persists authoritative COE v1.2 reports via Supabase adapter and rejects tampered or invalid workloads` (asserts `engineVersion: "1.3.0"`)
+- `7. rejects missing numeric fields without defaulting to 0 and rejects fractional/excessive tokens and unknown providers`
+- `8. ignores client-supplied pricing/savings overrides and aggregates multi-workload API portfolios accurately`
 
-### 7. [`tests/leads/transactional-email-and-public-reports.test.ts`](tests/leads/transactional-email-and-public-reports.test.ts) (10 tests)
-- Covers valid lead submission ordering (lead saved & claimed `'sending'` before Resend call), legacy `EMAIL_FROM` + `RESEND_FROM_EMAIL` support, email/header-injection/UUID/spend-band validation, HTML escaping & plain-text email templates via mocked Resend client, Resend failure recovery & retry without deleting saved `reports`, canonical `NEXT_PUBLIC_APP_URL` URL generation without hardcoded defaults, public report snapshot retrieval without re-running `optimizePortfolio`, invalid/missing `public_id` handling, strict PII/internal-ID stripping verification, duplicate/concurrent email send protection, fail-closed rate limiting, and plain-English presentation/deduplication helpers.
+### 7. [`tests/api/reports-persistence.test.ts`](tests/api/reports-persistence.test.ts) (2 tests)
+Run individually: `npx vitest run tests/api/reports-persistence.test.ts`
+- `writes matching pricing_snapshot, engine_version, and catalogue version to Supabase reports table` (`engine_version: "1.3.0"`, `pricing_catalog_version: "2026-12-17"`)
+- `handles Supabase persistence failures honestly without returning fabricated saved state`
 
-### 8. [`tests/og/opengraph-and-metadata.test.ts`](tests/og/opengraph-and-metadata.test.ts) (4 tests)
-- Verifies `1200×630` PNG image route exports (`alt`, `size`, `contentType`), `buildReportOgViewModel` formatting and separate Meterline display, invalid/missing/failing DB lookup graceful fallbacks without exposing PII, and `summary_large_image` Twitter metadata without overriding the colocated `opengraph-image`.
+### 8. [`tests/leads/transactional-email-and-public-reports.test.ts`](tests/leads/transactional-email-and-public-reports.test.ts) (10 tests)
+Run individually: `npx vitest run tests/leads/transactional-email-and-public-reports.test.ts`
+- `1 & 3. saves lead first, calls mocked Resend with clean HTML/plain-text & canonical link, and marks delivery sent`
+- `supports legacy EMAIL_FROM env variable name when RESEND_FROM_EMAIL is unset`
+- `2. rejects invalid emails, header injection attempts, bad spend bands, and malformed UUIDs without hitting Resend`
+- `4. handles Resend failures honestly without losing the saved report or lead, and allows retry`
+- `5. builds canonical report URLs from NEXT_PUBLIC_APP_URL and refuses missing/invalid configuration`
+- `6 & 8. retrieves saved public report snapshots without recalculating and strips all lead/internal fields`
+- `7. handles malformed and unknown public report IDs gracefully`
+- `9. prevents duplicate Resend emails on repeated or concurrent submissions for the same report and email`
+- `enforces fail-closed rate limiting on POST /api/leads`
+- `humanizes internal calculation strings and deduplicates repetitive notes without altering saved figures`
 
-### 9. [`tests/leads/price-alerts-and-meterline.test.ts`](tests/leads/price-alerts-and-meterline.test.ts) (4 tests)
-- Covers valid price-drop alert creation with CSPRNG unsubscribe tokens, honest `monitoringActive: false` messaging, email/consent/empty-stack/unknown-model validation, duplicate active prevention, stack merging, unsubscribe (`DELETE ?token=`) & resubscribe token rotation, DB failure handling, and fail-closed rate limiting.
+### 9. [`tests/og/opengraph-and-metadata.test.ts`](tests/og/opengraph-and-metadata.test.ts) (4 tests)
+Run individually: `npx vitest run tests/og/opengraph-and-metadata.test.ts`
+- `exports 1200x630 PNG image config and alt text`
+- `projects non-PII savings, baseline, optimised spend, and separates Meterline savings`
+- `generates Open Graph image responses cleanly for valid, missing, and failing lookups without exposing PII` (includes recursive `assertSatoriDivFlexInvariant` check)
+- `sets summary_large_image Twitter metadata without overriding colocated opengraph-image`
 
-### 10. [`tests/optimizer/conditional-pricing.test.ts`](tests/optimizer/conditional-pricing.test.ts) (4 tests)
-- Verifies dynamic calculation without mutating `MODEL_PRICES` for `anthropic-haiku-5-5-100k-cliff` (`5×` across baseline/cache/batch strictly above `100,000` input tokens), `openai-gpt6-long-context-272k` (`2×` input/cache, `1.5×` output strictly above `272,000` input tokens), `google-gemini-3-8-flash-scheduled-doubling-2027-01-01` (date-gated `2×` excluding unlisted `cacheWrite`), and `google-gemini-4-scheduled-cache-write-2027-01-12` (date- and token-gated `1.25×` `cacheWrite` leaving `batchCache.writePricePer1M` unadjusted with warning).
+### 10. [`tests/leads/price-alerts-and-meterline.test.ts`](tests/leads/price-alerts-and-meterline.test.ts) (4 tests)
+Run individually: `npx vitest run tests/leads/price-alerts-and-meterline.test.ts`
+- `creates a valid price-alert signup with CSPRNG unsubscribe token and honest monitoring status`
+- `rejects invalid emails, missing consent, empty stack, and unknown model IDs`
+- `prevents duplicate active signups, merges new stack models, and handles unsubscribe + resubscribe safely`
+- `handles database failures and fail-closed rate limiting cleanly`
+
+### 11. [`tests/leads/price-monitoring.test.ts`](tests/leads/price-monitoring.test.ts) (6 tests)
+Run individually: `npx vitest run tests/leads/price-monitoring.test.ts`
+- `captures baseline snapshots and preserves pending baselines when merging stack updates`
+- `detects genuine price reductions across supported components and ignores increases, noise, and null-to-number additions`
+- `runs monitoring orchestration honestly: notifies only affected, deduplicates, retains baseline on failure, and supports dryRun`
+- `renders escaped HTML + plain-text price-drop emails and sends List-Unsubscribe via Resend client`
+- `secures /api/cron/price-monitor with strict CRON_SECRET bearer auth and handles migration/partial failure statuses`
+- `resolves metadataBase and canonical URLs cleanly across local, preview, and production envs`
+
+### 12. [`tests/validate-catalogue.mjs`](tests/validate-catalogue.mjs) (18 checks)
+Run individually: `node tests/validate-catalogue.mjs`
+- Validates 27 models, 27 pricing records, 7 providers, 20 conditional pricing rules, schema alignment, URL integrity, stacking flags, and task-tier completeness.
 
 ---
 
-## Conditional Pricing Rules Status (Engine v1.3.0)
+## Conditional Pricing Rules Status (`engineVersion: "1.3.0"`)
 
-[`src/lib/pricing/conditional-pricing-rules.ts`](src/lib/pricing/conditional-pricing-rules.ts) stores 20 researched provider rules (`CONDITIONAL_PRICING_RULES`).
+**Dynamically applied (4 unconditional verified rules in `src/lib/pricing/apply-conditional-pricing.ts`):**
+- `anthropic-haiku-5-5-100k-cliff` (`> 100,000` input tokens, `5×`)
+- `openai-gpt6-long-context-272k` (`> 272,000` input tokens, `2×` input/cache, `1.5×` output)
+- `google-gemini-3-8-flash-scheduled-doubling-2027-01-01` (UTC `>= 2027-01-01`, `2×` excluding unlisted `cacheWrite`)
+- `google-gemini-4-scheduled-cache-write-2027-01-12` (UTC `>= 2027-01-12` and `>= 4,096` tokens, `1.25×` `cacheWrite`)
 
-**Dynamically applied in `src/lib/pricing/apply-conditional-pricing.ts` (`engineVersion: "1.3.0"`):**
-- `anthropic-haiku-5-5-100k-cliff` (`> 100,000` input tokens, `5×` across input/output/cache/batch/batchCache)
-- `openai-gpt6-long-context-272k` (`> 272,000` input tokens, `2×` input/cache, `1.5×` output, stacks with batch)
-- `google-gemini-3-8-flash-scheduled-doubling-2027-01-01` (UTC date `>= 2027-01-01`, `2×` input/output/cachedRead/storage; `cacheWrite` unchanged)
-- `google-gemini-4-scheduled-cache-write-2027-01-12` (UTC date `>= 2027-01-12` and `>= 4,096` input tokens, `1.25×` `cacheWrite`; batch-cache write left unadjusted with warning)
-
-**Left intentionally unapplied (optional user-elected tiers or missing runtime inputs not captured in `WorkloadLineInput`):**
-- Remaining 16 rules: optional latency tiers (`openai-gpt6-fast-mode`, `openai-gpt62-sol-ultrafast-transition`, `openai-gpt6-background-2h-8h`, `anthropic-claude-5-fast-mode`, `google-gemini-priority-tier`, `mistral-priority-tier-1-75x`); optional residency uplifts (`openai-gpt6-regional-residency`, `anthropic-claude-5-us-residency`, `google-vertex-regional-endpoint-uplift`, `mistral-regional-inference-1-1x`, `together-us-only-geo-1-25x`); optional longer-TTL write tiers (`openai-gpt6-cache-write-12h`, `anthropic-claude-5-1h-cache-write`); approximate tokenizer inflation metadata (`anthropic-tokenizer-expansion-4-7-plus`); DeepSeek UTC off-peak window (`deepseek-off-peak-50-pct-discount`); and explicit storage-hour fee metadata (`google-gemini-3-explicit-cache-storage`).
+**Intentionally left unapplied (16 optional/unmodeled runtime tiers):** Latency/speed tiers, data-residency uplifts, optional longer-TTL write tiers, approximate tokenizer expansion, DeepSeek UTC off-peak schedule, and explicit cache storage-hour metadata.

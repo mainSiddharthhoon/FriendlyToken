@@ -1,42 +1,128 @@
 # FriendlyToken System Architecture
 
-FriendlyToken is a Next.js App Router (Next 16 + React 19 + TypeScript) financial analysis and LLM optimisation application implementing the deterministic **Cost Optimisation Engine Version 1.2** (`src/lib/optimizer/*`).
+FriendlyToken is a Next.js App Router application (`Next.js 16.5.2`, `React 19.3.1`, `TypeScript`) implementing deterministic LLM cost analysis (**Engine `v1.3.0`**, based on the frozen COE v1.2 specification plus 4 verified unconditional conditional pricing rules), server-side plain-English extraction via Google Gemini, Supabase PostgreSQL persistence, transactional email via Resend, and dynamic `1200×630` PNG Open Graph previews.
 
 ---
 
-## 1. Architectural Layers
+## 1. System Architecture Diagram
 
-### Frontend (`src/app/*`, `src/components/*`)
-- **Design System**: Editorial Warm Ivory (`#FAF7F2`) / Stone (`#F3EDE4`) alternating with Deep Burgundy (`#260614`) and Plum (`#1A040E`), paired with `Newsreader`, `IBM Plex Sans`, and `JetBrains Mono`.
-- **GSAP Interactions**: Purposeful animation choreography with `@gsap/react` and `useReducedMotion()`, including hero entrance + SVG line drawing (`HeroSection`, `HeroPipelineDiagram`), workload card transitions (`WorkloadForm`), animated metric counters (`SummaryCards`), and waterfall/comparison bars (`CostComparisonChart`, `SavingsWaterfall`), alongside a collapsible 27-model pricing browser (`ModelCatalogBrowser`).
-- **Workspace Flow (`OptimizerWorkspace`)**:
-  1. `PlainEnglishInput` submits natural-language workload descriptions to `POST /api/intake`.
-  2. `ExtractedWorkloadReview` enforces a mandatory Human Review Gate showing `supplied`, `inferred`, `defaulted`, and `uncertain` provenance tags with full inline editing before applying to the builder.
-  3. `WorkloadForm` + `WorkloadLine` allow configuring up to 20 workload lines (with localStorage draft persistence) using `MODEL_REGISTRY` and shared validation rules (`src/lib/validation/workload-schema.ts`).
-  4. Submitting calls `POST /api/optimize`, rendering genuine server-calculated results inside `ResultsSection`.
+```mermaid
+flowchart TD
+    Visitor["Visitor Browser (No Login)"]
+    LocalDraft["localStorage Draft Persistence"]
 
-### Deterministic Cost Engine (`src/lib/optimizer/*`, `src/lib/assumptions/*`)
-- `baseline.ts`: Exact uncached on-demand baseline monthly calculation.
-- `eligibility.ts`: Enforces task-specific tiers (`taskTiers[taskType]`), `qualityRequirement`, verified `contextWindow` / `maxInputTokens` / non-null `maxOutputTokens`, and `providerLocked` bounds.
-- `caching.ts` & `batching.ts`: Implement exact read/write prompt caching (enforcing non-null `minCacheTokens` floors) and cohort-isolated batch discounts (`VERIFIED` vs `PROHIBITED`/`UNVERIFIED` stacking rules).
-- `scenarios.ts`: Evaluates Scenarios A–D (`NONE`, `CACHING`, `BATCH`, `CACHING_BATCH`) per model cohort.
-- `downgrade.ts` & `routing.ts`: Compete full-workload replacement (Plan B) independently against small-model easy-request routing (Plan C) without ever stacking Downgrade + Routing together.
-- `meterline.ts`: Applies the documented flat 20% (`* 0.8`) committed-capacity assumption strictly downstream of pre-Meterline savings.
-- `optimizer.ts`: Reconciles per-workload and portfolio waterfalls sequentially (`Downgrade` or `Routing` -> `Caching` -> `Batch` -> `Meterline`) and applies strict `< $50` and `> $1,000` thresholds.
+    subgraph NextApp["Next.js 16 App Router (Server + Client)"]
+        UI["Landing & Optimizer UI<br/>(HeroSection, PlainEnglishInput,<br/>ExtractedWorkloadReview, WorkloadForm,<br/>ResultsSection, ModelCatalogBrowser)"]
+        IntakeAPI["POST /api/intake<br/>(Validate + Rate Limit + Daily Budget)"]
+        OptAPI["POST /api/optimize<br/>(Server-Authoritative Calculation)"]
+        ReportsAPI["GET/POST /api/reports"]
+        LeadsAPI["POST /api/leads<br/>(Save Lead + Claim Email Lock)"]
+        AlertsAPI["POST/DELETE /api/price-alerts<br/>+ /price-alerts/unsubscribe"]
+        CronAPI["GET/POST /api/cron/price-monitor<br/>(CRON_SECRET Bearer Auth)"]
+        PublicPage["/reports/[public_id]<br/>(Privacy-Safe Snapshot View)"]
+        OgRoute["/reports/[public_id]/opengraph-image<br/>(next/og ImageResponse 1200×630 PNG)"]
+        Engine["Deterministic Cost Engine v1.3.0<br/>(src/lib/optimizer/* + apply-conditional-pricing.ts)"]
+        Catalog["Static Verified Catalogue<br/>(27 models, 7 providers, 20 rules)"]
+    end
 
-### AI Intake & Validation (`src/lib/intake/*`, `src/lib/validation/*`)
-- `prompt.ts` & `provider.ts`: Server-only Gemini client (`GEMINI_API_KEY`, `LLM_INTAKE_MODEL`) restricted strictly to structured JSON extraction.
-- `normalize.ts` & `intake-schema.ts`: Resolve exact IDs and curated aliases against `MODEL_REGISTRY`, flag ambiguous shorthands (`needsModelReview`), and reject malformed JSON, fabricated models, or out-of-range inputs.
+    subgraph External["External Services (Server-Only Secrets)"]
+        Gemini["Google Gemini API<br/>(gemini-3.5-flash-lite)"]
+        Supabase["Supabase Postgres (RLS, service_role only)<br/>reports · leads · price_alert_signups ·<br/>price_alert_notifications · llm_daily_usage ·<br/>llm_usage_events · api_rate_limits"]
+        Resend["Resend Email API<br/>(Custom verified domain; Idempotency-Key)"]
+    end
 
-### Security, Budget Guards & Supabase Persistence (`src/lib/security/*`, `src/lib/db/*`, `src/app/api/*`)
-- **Rate Limiting (`rate-limit.ts` + `api_rate_limits`)**: Hashes client IPs with HMAC-SHA256 prior to calling Postgres RPC `increment_api_rate_limit`.
-- **LLM Daily Spend Cap (`daily-spend-guard.ts` + `llm_daily_usage` / `llm_usage_events`)**: Reserves worst-case estimate atomically via `reserve_llm_budget` prior to Gemini execution, settles actual token spend via `settle_llm_budget`, releases via `release_llm_budget` on errors, and enforces `LLM_DAILY_REQUEST_LIMIT` (`500`) and `LLM_DAILY_SPEND_CAP_USD` (`$5.00`).
-- **Report Persistence & Privacy (`reports.ts`, `leads.ts`, `price-alerts.ts`, `public-report.ts`)**: Stores authoritative workload snapshots, engine results (`1.3.0` for new runs; historical `1.2.0` snapshots preserved untouched), pricing catalogue metadata, and timestamps on `reports` (`0001_initial_schema.sql`); lead capture & atomic transactional email delivery state in `leads` (`0002_lead_email_delivery.sql`); and consented price-drop stack preferences with CSPRNG unsubscribe tokens in `price_alert_signups` (optional unique index `0003_price_alert_unique_email.sql`). Public lookups (`/reports/[public_id]`, `/reports/[public_id]/opengraph-image`, and `GET /api/reports?publicId=`) render saved snapshots strictly without recalculation and omit `reports.id`, email, company name, role, and spend band.
-- **Transactional Email & OG Previews (`src/lib/email/*`, `/api/leads`, `opengraph-image.tsx`)**: Sends report links exclusively server-side through Resend (`RESEND_API_KEY`, `RESEND_FROM_EMAIL` / `EMAIL_FROM`, `NEXT_PUBLIC_APP_URL`) using HTML + plain-text templates and `Idempotency-Key` protection, preserving report access even on delivery failures. Generates `1200×630` PNG Open Graph cards via `next/og` `ImageResponse` separating core savings from the 20% Meterline assumption.
-- **Conditional Pricing (`src/lib/pricing/apply-conditional-pricing.ts`)**: Evaluates verified unconditional prompt-length cliffs (`openai-gpt6-long-context-272k`, `anthropic-haiku-5-5-100k-cliff`) and UTC date-gated scheduled changes (`google-gemini-3-8-flash-scheduled-doubling-2027-01-01`, `google-gemini-4-scheduled-cache-write-2027-01-12`) across baseline, cache, batch, downgrade, and routing paths without mutating catalogue constants.
+    Visitor --> UI
+    UI <--> LocalDraft
+    UI -->|"Plain-English text"| IntakeAPI
+    IntakeAPI -->|"reserve/settle/release RPC"| Supabase
+    IntakeAPI -->|"Structured JSON extraction"| Gemini
+    IntakeAPI -->|"Validated draft + provenance"| UI
+
+    UI -->|"Reviewed WorkloadLineInput[]"| OptAPI
+    OptAPI --> Engine
+    Engine --> Catalog
+    OptAPI -->|"Insert snapshot"| Supabase
+    OptAPI -->|"Results + reportId + publicId"| UI
+
+    UI -->|"Save & email report"| LeadsAPI
+    LeadsAPI -->|"Persist lead + atomic lock"| Supabase
+    LeadsAPI -->|"HTML + plain-text report link"| Resend
+
+    UI -->|"Save alert preference"| AlertsAPI
+    AlertsAPI --> Supabase
+
+    CronAPI -->|"List active + claim/mark"| Supabase
+    CronAPI --> Catalog
+    CronAPI -->|"Price-drop alert + unsubscribe URL"| Resend
+
+    Visitor --> PublicPage
+    PublicPage -->|"Allowlisted snapshot only"| Supabase
+    PublicPage -.-> OgRoute
+    OgRoute -->|"result_snapshot only (no PII)"| Supabase
+    ReportsAPI --> Supabase
+```
 
 ---
 
-## 2. Phase Scope Boundaries
-- **Implemented**: Deterministic calculation engine (`1.3.0`), server-side Gemini workload extraction with review gate, Supabase report/lead/price-alert persistence, rate limits, daily LLM spend cap, transactional Resend report emails, privacy-safe plain-English `/reports/[public_id]` pages, dynamic `1200×630` Open Graph image route, Meterline CTA scroll/focus integration, animated GSAP editorial frontend, and automated test suites.
-- **Operational Dependency Pending**: Automated background provider price monitoring and alert notification dispatch (`price_alert_signups` records preferences honestly, but no cron/worker scheduler is running yet).
+## 2. Data Flow: Plain-English Input to Final Report
+
+1. **Input capture:** A visitor enters plain-English workload text in `PlainEnglishInput` (or uses `WorkloadForm` directly, persisted in `localStorage`).
+2. **Intake guardrails (`POST /api/intake`):**
+   - Rejects payloads exceeding `64 KB` (`413`), invalid JSON (`400`), or descriptions outside `10–2,000` characters (`400`).
+   - Enforces fail-closed per-IP HMAC-SHA256 rate limiting (`increment_api_rate_limit` RPC).
+   - Reserves worst-case token cost atomically via `reserve_llm_budget` against Postgres (`$5.00`/day cap, `500` requests/day ceiling).
+3. **Structured LLM extraction (`src/lib/intake/`):**
+   - Calls Gemini `generateContent` (`temperature: 0.1`, `responseMimeType: "application/json"`, `maxOutputTokens: 2048`, `15s` timeout, max 1 retry on HTTP `503`).
+   - Settles actual token cost via `settle_llm_budget` (or releases reservation via `release_llm_budget` on timeout/error).
+   - `validateIntakeExtractionResponse` parses JSON, normalizes provider/model references against `MODEL_REGISTRY`, rejects unknown IDs/providers, missing required fields, and out-of-range counts, and tags provenance (`supplied`, `inferred`, `missing`, `uncertain`, `needsModelReview`).
+   - On failure, returns a structured error with `fallbackToManual: true` so the manual form stays fully usable.
+4. **Mandatory Human Review Gate:** `ExtractedWorkloadReview` displays extracted lines for editing and explicit confirmation (`Confirm and analyse`) before calculation.
+5. **Server-authoritative deterministic calculation (`POST /api/optimize`):**
+   - Validates `WorkloadLineInput[]` (ignoring any client-supplied prices or savings).
+   - `apply-conditional-pricing.ts` resolves 4 verified unconditional rules (Haiku `> 100K`, GPT-6 `> 272K`, UTC date-gated Gemini 3.8 Flash `2027-01-01`, Gemini 4 cache-write `2027-01-12` / `>= 4,096`) without mutating catalogue constants.
+   - `optimizer.ts` computes baseline spend, independently competes full-model Downgrade (`downgrade.ts`) against small-model Routing (`routing.ts`) across valid caching/batching Scenarios A–D (`scenarios.ts`, `caching.ts`, `batching.ts`), reconciles sequential waterfalls without double-counting, applies the flat 20% Meterline assumption downstream (`meterline.ts`), and triggers `< $50` / `> $1,000` thresholds.
+6. **Persistence (`reports` table):** Stores `workload_snapshot`, `result_snapshot` (`engine_version: "1.3.0"`), `pricing_snapshot`, and `pricing_catalog_version` (`2026-12-17`). Historical `1.2.0` snapshots are never overwritten or recalculated.
+7. **Lead capture & transactional email (`POST /api/leads`):** Persists the lead and claims `pending -> sending` atomically **before** calling Resend with an `Idempotency-Key`. Failed sends record `failed`, preserve the report link, and allow retry without duplicate sends.
+8. **Public sharing & OG preview (`/reports/[public_id]` & `/reports/[public_id]/opengraph-image`):** Loads allowlisted snapshot columns only (stripping `reports.id`, email, company, role, and spend band) and generates a `1200×630` PNG card via `next/og` `ImageResponse`. `metadataBase` resolves dynamically from `NEXT_PUBLIC_APP_URL`, `APP_URL`, or Vercel preview/production env vars.
+
+---
+
+## 3. Why This Stack
+
+| Choice | Reason |
+|---|---|
+| **Next.js 16.5 (App Router) + React 19** | Co-locates server-only API routes, SSR/PPR public reports, and dynamic `opengraph-image.tsx` PNG generation in one deployable repo with zero separate backend service. |
+| **TypeScript (`^5`)** | Enforces strict model, pricing, stacking-status, and result-shape contracts across the deterministic optimizer, API validators, and UI. |
+| **Tailwind CSS `4.3` + GSAP (`@gsap/react`)** | Custom editorial design system without bloated prebuilt dashboard templates; purposeful reduced-motion-safe transitions. |
+| **Supabase (PostgreSQL)** | Relational JSONB snapshots, atomic `FOR UPDATE` SQL RPCs for the `$5/day` budget cap and rate limits, and locked-down RLS (`service_role` only). |
+| **Google Gemini (`gemini-3.5-flash-lite`)** | Low-cost, fast JSON-mode extraction strictly confined to plain-English intake; never touches math or recommendations. |
+| **Resend (`resend` SDK)** | Simple server-side transactional email API with `Idempotency-Key` support and custom domain verification (SPF/DKIM). |
+| **Vitest `4` + `validate-catalogue.mjs`** | Fast TypeScript unit/integration tests with mocked external services plus zero-dependency catalogue integrity checks in CI. |
+
+---
+
+## 4. Bounding LLM Cost and Latency
+
+- **Input & output ceilings:** `64 KB` max body, `2,000`-character description limit, `2,048` max output tokens, `temperature: 0.1`, JSON MIME mode.
+- **Latency guard:** `AbortSignal.timeout(15_000)` per request with at most one retry on HTTP `503` (`650ms` backoff), returning `504` / `502` with `fallbackToManual: true`.
+- **Rate limiting:** Fail-closed per-IP HMAC-SHA256 bucket (`10` req / `60s` default) on `/api/intake`, `/api/leads`, and `/api/price-alerts` via Postgres `increment_api_rate_limit`.
+- **Hard `$5.00`/day spend cap:** `reserve_llm_budget` reserves a `1.25×` upper-bound estimate under a Postgres row lock before calling Gemini, enforces `500` requests/day, performs a post-reserve double check, settles actual usage via `settle_llm_budget`, and releases reservations via `release_llm_budget` on failure. Deterministic `/api/optimize` continues working even when the daily LLM budget is exhausted.
+
+---
+
+## 5. Evolving to 10,000 Reports / Day *(Planned — Not Currently Deployed)*
+
+The current implementation is sized for early launch traffic (`~100–500` reports/day) on single-region serverless + Supabase Postgres. To handle `10,000` reports/day reliably (~`0.12` avg req/s, bursts ~`10–30` req/s), these changes would be introduced:
+
+1. **Edge/CDN caching for immutable public artifacts:** Add `Cache-Control: public, max-age=31536000, immutable` on `/reports/[public_id]` snapshots and generated `/opengraph-image` PNGs (or cache rendered PNGs in object storage) so viral social shares avoid regenerating Satori images and hitting Postgres.
+2. **In-memory / Redis rate limiting:** Move `increment_api_rate_limit` hot-path writes from Postgres to Upstash Redis / Cloudflare KV to cut DB write IOPS and latency.
+3. **Database connection pooling & retention:** Enable Supavisor transaction pooling, index cleanup, and periodic archival/TTL pruning of `api_rate_limits` and `llm_usage_events`.
+4. **Queued transactional email & monitoring batches:** Decouple Resend calls behind a background queue (e.g., QStash / SQS) with retry backoff, webhook bounce tracking, and chunked cursor pagination inside `listActivePriceAlertSignups`.
+5. **Observability & synthetic checks:** Add structured request logging (without PII), error tracking, latency histograms, and scheduled external pricing-drift alerts feeding manual catalogue verification.
+
+---
+
+## 6. Operational Status Boundaries
+
+- **Implemented & tested locally:** Engine `v1.3.0`, Gemini intake + review gate, Supabase persistence, Resend report emails (custom domain configured; tested to 2 inboxes), `/reports/[public_id]` + dynamic OG PNG, Meterline CTA, price-alert signup/unsubscribe, and catalogue-change monitoring pipeline (`/api/cron/price-monitor`).
+- **Pending live configuration:** Public hosting deployment (no deployed URL yet), Supabase migrations `0003` and `0004`, `CRON_SECRET` + cron scheduler attachment, and broader production email deliverability monitoring.
