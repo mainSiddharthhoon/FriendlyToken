@@ -3,8 +3,8 @@
 FriendlyToken is a free, open-source LLM cost analysis and optimisation utility built for independent developers, indie builders, and small AI startup teams who pay for LLM APIs. Visitors can describe workloads in plain English or enter them manually, inspect deterministic savings across model downgrades, routing, prompt caching, and batch pricing across 27 models and 7 providers, and share privacy-safe reports without creating an account.
 
 - **Repository:** https://github.com/mainSiddharthhoon/FriendlyToken
-- **Deployed URL:** https://friendlytoken.vercel.app (live on Vercel, linked to `main` commit `2a9f157`; Supabase persistence, public reports, dynamic OG PNGs, Gemini key, and Resend sender env vars are configured in production).
-- **CI status:** GitHub Actions CI (`.github/workflows/ci.yml`) passed on `main` commit `2a9f157` (`lint`, `typecheck`, `test`, and `build`).
+- **Deployed URL:** https://friendlytoken.vercel.app (live on Vercel, auto-deployed from `main`; Supabase persistence, public reports, dynamic OG PNGs, Gemini key, and Resend sender env vars are configured in production).
+- **CI status:** GitHub Actions CI (`.github/workflows/ci.yml`) passed on `main` commit `c6a3e9e` (`lint`, `typecheck`, `test`, and `build`).
 - **Mobile Lighthouse (`https://friendlytoken.vercel.app`):** Performance **97**, Accessibility **100**, Best Practices **100**, SEO **100** (`FCP 1.0 s`, `LCP 1.0 s`, `TBT 190 ms`, `CLS 0`, `SI 1.7 s`).
 
 ## Screenshots & Demo Video
